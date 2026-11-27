@@ -1,16 +1,17 @@
 package me.truec0der.trueportals.impl.service.portal;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import me.truec0der.trueportals.config.configs.LangConfig;
 import me.truec0der.trueportals.config.configs.MainConfig;
+import me.truec0der.trueportals.instruction.*;
 import me.truec0der.trueportals.interfaces.service.portal.PortalEnterService;
 import me.truec0der.trueportals.misc.TaskScheduler;
 import me.truec0der.trueportals.util.MessageUtil;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -23,9 +24,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 import static org.bukkit.World.Environment.THE_END;
@@ -33,7 +32,6 @@ import static org.bukkit.World.Environment.THE_END;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PortalEnterServiceImpl implements PortalEnterService {
-    BukkitAudiences adventure;
     TaskScheduler taskScheduler;
     MainConfig mainConfig;
     LangConfig langConfig;
@@ -52,7 +50,7 @@ public class PortalEnterServiceImpl implements PortalEnterService {
             if (!isWorldValid(fromWorld, toWorld)) return false;
 
             if (playerList.isEmpty()) playerTask = startTitleScheduler();
-            if (playerList.get(player) == null) sendTitle(adventure.player(player), toWorld);
+            if (playerList.get(player) == null) sendTitle(player, toWorld);
 
             playerList.put(player, Instant.now());
 
@@ -98,7 +96,7 @@ public class PortalEnterServiceImpl implements PortalEnterService {
         Component title = MessageUtil.create(titleMessage);
         Component subtitle = MessageUtil.create(subtitleMessage);
 
-        Title.Times times = Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(3000), Duration.ofMillis(1000));
+        Title.Times times = Title.Times.of(Duration.ofMillis(500), Duration.ofMillis(3000), Duration.ofMillis(1000));
         Title titleObj = Title.title(title, subtitle, times);
 
         audience.showTitle(titleObj);

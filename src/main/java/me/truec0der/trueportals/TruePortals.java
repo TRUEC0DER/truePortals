@@ -1,6 +1,5 @@
 package me.truec0der.trueportals;
 
-import lombok.NonNull;
 import me.truec0der.trueportals.command.CommandHandler;
 import me.truec0der.trueportals.config.configs.LangConfig;
 import me.truec0der.trueportals.config.configs.MainConfig;
@@ -8,6 +7,8 @@ import me.truec0der.trueportals.impl.service.plugin.PluginReloadServiceImpl;
 import me.truec0der.trueportals.impl.service.plugin.PluginUpdateServiceImpl;
 import me.truec0der.trueportals.impl.service.portal.PortalActivateServiceImpl;
 import me.truec0der.trueportals.impl.service.portal.PortalEnterServiceImpl;
+import me.truec0der.trueportals.instruction.InstructionParser;
+import me.truec0der.trueportals.instruction.InstructionRegistry;
 import me.truec0der.trueportals.interfaces.service.plugin.PluginReloadService;
 import me.truec0der.trueportals.interfaces.service.plugin.PluginUpdateService;
 import me.truec0der.trueportals.interfaces.service.portal.PortalActivateService;
@@ -15,7 +16,6 @@ import me.truec0der.trueportals.interfaces.service.portal.PortalEnterService;
 import me.truec0der.trueportals.listener.PortalActivateListener;
 import me.truec0der.trueportals.listener.PortalEnterListener;
 import me.truec0der.trueportals.misc.TaskScheduler;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
 import org.bukkit.event.HandlerList;
@@ -25,8 +25,9 @@ import java.io.File;
 import java.nio.file.Paths;
 
 public final class TruePortals extends JavaPlugin {
-    private BukkitAudiences adventure;
     private TaskScheduler taskScheduler;
+    private InstructionRegistry instructionRegistry;
+    private InstructionParser instructionParser;
     private PluginReloadService pluginReloadService;
     private PortalEnterService portalEnterService;
     private PortalActivateService portalActivateService;
@@ -35,7 +36,6 @@ public final class TruePortals extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        initAdventure();
         initTaskScheduler();
         initConfig();
         initPluginUpdateService();
@@ -54,20 +54,13 @@ public final class TruePortals extends JavaPlugin {
         getLogger().info("Plugin disabled!");
     }
 
-    public @NonNull BukkitAudiences adventure() {
-        if (adventure == null) {
-            throw new IllegalStateException("Tried to access Adventure when the plugin was disabled!");
-        }
-
-        return adventure;
-    }
-
-    private void initAdventure() {
-        adventure = BukkitAudiences.create(this);
-    }
-
     private void initTaskScheduler() {
         taskScheduler = new TaskScheduler(this);
+    }
+
+    private void initInstruction() {
+        instructionRegistry = new InstructionRegistry();
+        instructionParser = new InstructionParser(instructionRegistry);
     }
 
     private void initConfig() {
@@ -87,13 +80,13 @@ public final class TruePortals extends JavaPlugin {
 
     private void initService() {
         pluginReloadService = new PluginReloadServiceImpl(mainConfig, langConfig);
-        portalEnterService = new PortalEnterServiceImpl(adventure(), taskScheduler, mainConfig, langConfig);
-        portalActivateService = new PortalActivateServiceImpl(adventure(), mainConfig, langConfig);
+        portalEnterService = new PortalEnterServiceImpl(taskScheduler, mainConfig, langConfig);
+        portalActivateService = new PortalActivateServiceImpl(mainConfig, langConfig);
     }
 
     private void initCommand() {
-        getServer().getPluginCommand("trueportals").setExecutor(new CommandHandler(adventure(), pluginReloadService, mainConfig, langConfig));
-        getCommand("trueportals").setTabCompleter(new CommandHandler(adventure(), pluginReloadService, mainConfig, langConfig));
+        getServer().getPluginCommand("trueportals").setExecutor(new CommandHandler(pluginReloadService, mainConfig, langConfig));
+        getCommand("trueportals").setTabCompleter(new CommandHandler(pluginReloadService, mainConfig, langConfig));
     }
 
     private void initListener() {

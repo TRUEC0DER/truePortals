@@ -6,7 +6,6 @@ import me.truec0der.trueportals.config.configs.MainConfig;
 import me.truec0der.trueportals.interfaces.service.plugin.PluginReloadService;
 import me.truec0der.trueportals.util.MessageUtil;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -21,14 +20,12 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class CommandHandler implements CommandExecutor, TabCompleter {
-    private final BukkitAudiences adventure;
     private final PluginReloadService pluginReloadService;
     private final MainConfig mainConfig;
     private final LangConfig langConfig;
     private final CommandManager commandManager;
 
-    public CommandHandler(BukkitAudiences adventure, PluginReloadService pluginReloadService, MainConfig mainConfig, LangConfig langConfig) {
-        this.adventure = adventure;
+    public CommandHandler(PluginReloadService pluginReloadService, MainConfig mainConfig, LangConfig langConfig) {
         this.pluginReloadService = pluginReloadService;
 
         this.mainConfig = mainConfig;
@@ -41,7 +38,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        Audience audience = adventure.sender(sender);
+        Audience audience = sender;
         String[] slicedArgs = args.length > 0 ? Arrays.copyOfRange(args, 1, args.length) : new String[0];
 
         Optional<ICommand> emptyCommand = commandManager.getCommands().stream().filter(cmd -> cmd.getName().isEmpty()).findFirst();
