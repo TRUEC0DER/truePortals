@@ -2,7 +2,7 @@ name: truePortals
 version: '${version}'
 main: me.truec0der.trueportals.TruePortals
 load: STARTUP
-api-version: 1.13
+api-version: '1.18'
 authors: [ TRUEC0DER ]
 description: Plugin for managing portals.
 website: https://github.com/TRUEC0DER
