@@ -25,18 +25,8 @@ public class CommandHelp implements ICommand {
     }
 
     @Override
-    public String[] getCompleteArgs() {
-        return new String[]{""};
-    }
-
-    @Override
     public String getPermission() {
         return "trueportals.commands.help";
-    }
-
-    @Override
-    public boolean isConsoleCan() {
-        return true;
     }
 
     public boolean execute(CommandSender sender, Audience audience, String[] args) {

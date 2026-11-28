@@ -27,22 +27,17 @@ public class CommandReload implements ICommand {
     }
 
     @Override
-    public String[] getCompleteArgs() {
-        return new String[]{""};
-    }
-
-    @Override
     public String getPermission() {
         return "trueportals.commands.reload";
     }
 
-    @Override
-    public boolean isConsoleCan() {
-        return true;
-    }
-
     public boolean execute(CommandSender sender, Audience audience, String[] args) {
-        pluginReloadService.reload();
+        try {
+            pluginReloadService.reload();
+        } catch (IllegalArgumentException e) {
+            sender.sendMessage(e.getMessage());
+            return true;
+        }
         audience.sendMessage(MessageUtil.create(langConfig.getReloadInfo()));
         return true;
     }
