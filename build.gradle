@@ -1,31 +1,49 @@
+import xyz.jpenilla.runtask.task.AbstractRun
+import groovy.json.JsonSlurper
+
 plugins {
-    id 'com.github.johnrengelman.shadow' version '8.1.1'
     id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'xyz.jpenilla.run-paper' version '3.0.2'
+    id "com.modrinth.minotaur" version '2.+'
 }
 
 group = 'me.truec0der'
-version = '1.3.2'
+
+String pluginName = readPluginProperty("plugin.name", "truePortals") as String
+String pluginVersion = readPluginProperty("plugin.version", "1.3.2") as String
+String pluginApiVersion = readPluginProperty("plugin.api_version", "1.18") as String
 
 repositories {
     mavenCentral()
     maven {
-        name = "paper-repo"
+        name = "papermc-repo"
         url = "https://repo.papermc.io/repository/maven-public/"
     }
     maven {
         name = "sonatype"
         url = "https://oss.sonatype.org/content/groups/public/"
     }
+    maven {
+        url = "https://repo.extendedclip.com/releases/"
+        content { includeGroup("me.clip") }
+    }
 }
+
+String paperPaperVersion = readPluginProperty("paper.paper_version", "1.18.2-R0.1-SNAPSHOT")
+String paperServerVersion = readPluginProperty("paper.server_version", "1.18.2")
+int targetJavaVersion = readPluginProperty("java.version", 17) as Integer
 
 dependencies {
-    compileOnly "org.projectlombok:lombok:1.18.48"
-    annotationProcessor "org.projectlombok:lombok:1.18.48"
-    compileOnly "io.papermc.paper:paper-api:1.18.2-R0.1-SNAPSHOT"
-    implementation "org.bstats:bstats-bukkit:3.0.2"
+    compileOnly("io.papermc.paper:paper-api:${paperPaperVersion}")
+    testImplementation("io.papermc.paper:paper-api:${paperPaperVersion}")
+    compileOnly("me.clip:placeholderapi:2.12.3") { transitive = false }
+    implementation("org.bstats:bstats-bukkit:3.0.2")
+
+    compileOnly("org.projectlombok:lombok:1.18.48")
+    annotationProcessor("org.projectlombok:lombok:1.18.48")
 }
 
-def targetJavaVersion = 17
 java {
     def javaVersion = JavaVersion.toVersion(targetJavaVersion)
     sourceCompatibility = javaVersion
@@ -36,13 +54,75 @@ java {
 }
 
 tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+
     if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-        options.release = targetJavaVersion
+        options.release.set(targetJavaVersion)
     }
 }
 
+boolean hasEnhancedHotswap = readPluginProperty("java.allow_enhanced_hotswap", false)
+int paperJavaVersion = readPluginProperty("paper.java_version", 17) as Integer
+
+if (hasEnhancedHotswap) {
+    tasks.withType(AbstractRun.class).configureEach {
+        javaLauncher = javaToolchains.launcherFor {
+            vendor = JvmVendorSpec.JETBRAINS
+            languageVersion = JavaLanguageVersion.of(paperJavaVersion)
+        }
+        jvmArgs("-XX:+AllowEnhancedClassRedefinition")
+    }
+}
+
+tasks {
+    runServer {
+        minecraftVersion(paperServerVersion)
+    }
+
+    jar {
+        archiveBaseName.set(pluginName)
+        archiveVersion.set(pluginVersion)
+        archiveClassifier.set("plain")
+    }
+
+    shadowJar {
+        archiveBaseName.set(pluginName)
+        archiveVersion.set(pluginVersion)
+        archiveClassifier.set("")
+        minimize()
+        relocate "org.bstats", "bstats.trueportals"
+    }
+
+    assemble {
+        dependsOn shadowJar
+    }
+}
+
+String modrinthProjectId = readPluginProperty("modrinth.project_id", "trueportals")
+String modrinthVersionNumber = readPluginProperty("modrinth.version_number", pluginVersion)
+String modrinthVersionType = readPluginProperty("modrinth.version_type", "release")
+String modrinthUploadFile = readPluginProperty("modrinth.upload_file", "shadowJar")
+List<String> modrinthGameVersions = readPluginProperty("modrinth.game_versions", ["1.18.2"]) as List<String>
+List<String> modrinthLoaders = readPluginProperty("modrinth.loaders", ["paper"]) as List<String>
+Map<String, List<Map<String, String>>> modrinthDependencies = readPluginProperty("modrinth.dependencies", [:]) as Map<String, List<Map<String, String>>>
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = modrinthProjectId
+    versionNumber = modrinthVersionNumber
+    versionType = modrinthVersionType
+    uploadFile = modrinthUploadFile
+    gameVersions = modrinthGameVersions
+    loaders = modrinthLoaders
+
+    addModrinthDependencies(modrinthDependencies, "optional", optional)
+    addModrinthDependencies(modrinthDependencies, "required", required)
+    addModrinthDependencies(modrinthDependencies, "incompatible", incompatible)
+    addModrinthDependencies(modrinthDependencies, "embedded", embedded)
+}
+
 processResources {
-    def props = [version: version]
+    def props = [pluginName: pluginName, pluginVersion: pluginVersion, pluginApiVersion: pluginApiVersion]
     inputs.properties props
     filteringCharset 'UTF-8'
     filesMatching('plugin.yml') {
@@ -50,10 +130,25 @@ processResources {
     }
 }
 
-shadowJar {
-    project.configurations.implementation.canBeResolved = true
-    configurations = [project.configurations.implementation]
-    minimize()
-    relocate "org.bstats", "bstats.trueportals"
-    archiveFileName = "truePortals-" + version + ".jar"
+def readPluginProperty(String key, def defaultValue = "") {
+    def jsonFile = file("plugin.json")
+
+    if (!jsonFile.exists()) return defaultValue
+
+    def json = new JsonSlurper().parse(jsonFile)
+
+    def keys = key.split("\\.")
+    def value = keys.inject(json) { acc, k -> acc instanceof Map ? acc[k] : null }
+
+    return value != null ? value : defaultValue
+}
+
+static def addModrinthDependencies(dependencies, category, handler) {
+    dependencies[category]?.each { dep ->
+        if (dep["type"] == "version") {
+            handler.version dep["name"], dep["version"]
+        } else if (dep["type"] == "project") {
+            handler.project dep["name"]
+        }
+    }
 }

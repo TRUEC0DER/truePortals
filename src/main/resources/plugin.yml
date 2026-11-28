@@ -1,40 +1,29 @@
-name: truePortals
-version: '${version}'
+name: '${pluginName}'
+version: '${pluginVersion}'
 main: me.truec0der.trueportals.TruePortals
 load: STARTUP
-api-version: '1.18'
+api-version: '${pluginApiVersion}'
+softdepend: [ PlaceholderAPI ]
 authors: [ TRUEC0DER ]
 description: Plugin for managing portals.
 website: https://github.com/TRUEC0DER
 commands:
   trueportals:
-    description: "Disable or enable portals"
+    description: "Manage truePortals presets"
     usage: /trueportals
     aliases: [ tportals ]
 permissions:
   trueportals.commands.help:
     description: Allows player to view help for plugin commands
     default: op
-  trueportals.commands.info:
-    description: Allows player to view information about portals
-    default: op
   trueportals.commands.reload:
     description: Allows player to reload the plugin
     default: op
-  trueportals.commands.portal.status:
-    description: Allows player to change the status of portals
+  trueportals.commands.info:
+    description: Allows player to view preset group states
     default: op
-  trueportals.commands.activation.status:
-    description: Allows player to change the status of portals activation
-    default: op
-  trueportals.commands.destination.spawn:
-    description: Allows the player to teleport to a changed portal destination with a command
-    default: op
-  trueportals.commands.destination.status:
-    description: Allows player to change the status of destination
-    default: op
-  trueportals.commands.destination.setspawn:
-    description: Allows player to change the destination of portals
+  trueportals.commands.group:
+    description: Allows player to change preset group states
     default: op
   trueportals.except.portal:
     description: Gives the player the permission to ignore portal restrictions
@@ -47,19 +36,9 @@ permissions:
     trueportals.except.*: true
   trueportals.commands.*:
     trueportals.commands.help: true
-    trueportals.commands.info: true
     trueportals.commands.reload: true
-    trueportals.commands.portal.*: true
-    trueportals.commands.activation.*: true
-    trueportals.commands.destination.*: true
-  trueportals.commands.portal.*:
-    trueportals.commands.portal.status: true
-  trueportals.commands.activation.*:
-    trueportals.commands.activation.status: true
-  trueportals.commands.destination.*:
-    trueportals.commands.destination.status: true
-    trueportals.commands.destination.setspawn: true
-    trueportals.commands.destination.spawn: true
+    trueportals.commands.info: true
+    trueportals.commands.group: true
   trueportals.except.*:
     trueportals.except.portal: true
     trueportals.except.destination: true

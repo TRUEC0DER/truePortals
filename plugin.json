@@ -1,0 +1,24 @@
+{
+  "java": {
+    "version": 17,
+    "allow_enhanced_hotswap": false
+  },
+  "plugin": {
+    "name": "truePortals",
+    "version": "1.3.2",
+    "api_version": "1.18"
+  },
+  "paper": {
+    "java_version": 17,
+    "server_version": "1.18.2",
+    "paper_version": "1.18.2-R0.1-SNAPSHOT"
+  },
+  "modrinth": {
+    "project_id": "trueportals",
+    "version_type": "release",
+    "upload_file": "shadowJar",
+    "game_versions": ["1.18.2"],
+    "loaders": ["paper"],
+    "dependencies": {}
+  }
+}
