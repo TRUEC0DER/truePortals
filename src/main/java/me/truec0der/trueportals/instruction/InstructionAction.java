@@ -1,7 +1,6 @@
 package me.truec0der.trueportals.instruction;
 
 import lombok.Getter;
-import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 import java.util.List;
@@ -17,7 +16,7 @@ public class InstructionAction {
     private final Map<String, InstructionArgument> argumentsByKey;
     private final List<InstructionArgument> requiredArguments;
     private final InstructionBehaviour[] behaviours;
-    private final BiConsumer<Instruction, Player> handler;
+    private final BiConsumer<Instruction, InstructionContext> handler;
 
     public InstructionAction(
             String key,
@@ -32,7 +31,7 @@ public class InstructionAction {
             String key,
             List<InstructionArgument> arguments,
             List<InstructionBehaviour> behaviours,
-            BiConsumer<Instruction, Player> handler
+            BiConsumer<Instruction, InstructionContext> handler
     ) {
         this.key = key;
         this.arguments = List.copyOf(arguments);

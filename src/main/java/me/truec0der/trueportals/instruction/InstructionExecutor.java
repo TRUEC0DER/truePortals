@@ -1,7 +1,5 @@
 package me.truec0der.trueportals.instruction;
 
-import org.bukkit.entity.Player;
-
 import java.util.List;
 
 public final class InstructionExecutor {
@@ -27,11 +25,8 @@ public final class InstructionExecutor {
         }
 
         for (int i = 0; i < end; i++) {
-            executeAction(instructions.get(i), context.getPlayer());
+            Instruction instruction = instructions.get(i);
+            instruction.getAction().getHandler().accept(instruction, context);
         }
-    }
-
-    private void executeAction(Instruction instruction, Player player) {
-        instruction.getAction().getHandler().accept(instruction, player);
     }
 }

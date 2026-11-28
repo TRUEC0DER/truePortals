@@ -73,6 +73,8 @@ public class InstructionParser {
                 throw error(matcher.end(),
                         "Invalid " + argument.getType()
                                 + " value for argument '" + key + "': " + value);
+            } catch (IllegalArgumentException e) {
+                throw error(position, "Invalid value for argument '" + key + "': " + e.getMessage());
             }
 
             start = matcher.end();

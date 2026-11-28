@@ -4,11 +4,18 @@ public enum InstructionArgumentType {
     STRING,
     INTEGER,
     DOUBLE,
-    FLOAT;
+    FLOAT,
+    COMMAND_SENDER;
 
     Object parse(String value) {
         return switch (this) {
             case STRING -> value;
+            case COMMAND_SENDER -> {
+                if (!value.equals("console") && !value.equals("player")) {
+                    throw new IllegalArgumentException("expected 'console' or 'player'");
+                }
+                yield value;
+            }
             case INTEGER -> Integer.parseInt(value);
             case DOUBLE -> {
                 double number = Double.parseDouble(value);
