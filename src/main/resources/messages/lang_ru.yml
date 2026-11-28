@@ -1,6 +1,5 @@
 not-perms: <#A55AE3>| <red>У вас нет прав на использование этой команды # Когда игрок не имеет права на использование команд плагина
 need-correct-args: <#A55AE3>| <red>Необходимо больше аргументов, или они должны быть корректны для использования этой команды # Когда аргументов недостаточно или они неверные
-only-player: <#A55AE3>| <red>Эту команду могут использовать только игроки # Когда команда только для игроков используется не от лица игрока
 update:
   notify:
     # Информация об обновлении
@@ -33,90 +32,38 @@ update:
       <#A55AE3>|
       <#A55AE3>| truePortals » <red>Не удалось обновить плагин
       <#A55AE3>|
-help:
-  # Список команд плагина
-  info: |-
-    <#A55AE3>|
-    <#A55AE3>| » Команды плагина
-    <#A55AE3>|
-    <#A55AE3>| <white>/tportals status <end | nether> <enable | disable> » <#A55AE3>Изменение статус порталов
-    <#A55AE3>| <white>/tportals destination <end | nether> <spawn> » <#A55AE3>Телепортация на изменённое место назначения портала
-    <#A55AE3>| <white>/tportals destination <end | nether> <setspawn> » <#A55AE3>Переключение места назначения портала
-    <#A55AE3>| <white>/tportals destination <end | nether> <enable | disable> » <#A55AE3>Переключение статуса изменения места назначения портала
-    <#A55AE3>| <white>/tportals reload » <#A55AE3>Перезагрузка плагина
-    <#A55AE3>|
-status:
-  info:
-    # Информация о статусе порталов
-    info: |-
-      <#A55AE3>|
-      <#A55AE3>| » Статус порталов
-      <#A55AE3>|
-      <#A55AE3>| <white>Энд-порталы » %end_portal_status%
-      <#A55AE3>| <white>Незер-порталы » %nether_portal_status%
-      <#A55AE3>|
-      <#A55AE3>| » Активация порталов
-      <#A55AE3>|
-      <#A55AE3>| <white>Энд-порталы » %end_activation_status%
-      <#A55AE3>| <white>Незер-порталы » %nether_activation_status%
-      <#A55AE3>|
-      <#A55AE3>| » Изменение места назначения
-      <#A55AE3>|
-      <#A55AE3>| <white>Энд-порталы » %end_destination_status%
-      <#A55AE3>| <white>Незер-порталы » %nether_destination_status%
-      <#A55AE3>|
-    states:
-      - <red>отключены # Отключено
-      - <green>включены # Включено
-  change:
-    info: <#A55AE3>| <white>Вы %portal_status% %portal_name% <white>порталы # Изменение состояния порталов
-    portals:
-      - <#A55AE3>энд # Энд портал
-      - <#D5352B>незер # Незер портал
-    states:
-      - <red>выключили # Отключено
-      - <green>включили # Включено
-  can-not-use: # Сообщение игроку, если он не имеет права использовать выключенный портал
-    end:
-      title: <#A55AE3>Энд <white>порталы отключены # Тайтл (Если не нужен - оставить пустую строку (""))
-      subtitle: <red>Вы не можете их использовать # Сабтайтл (Если не нужен - оставить пустую строку (""))
-    nether:
-      title: <#D5352B>Незер <white>порталы отключены # Тайтл (Если не нужен - оставить пустую строку (""))
-      subtitle: <red>Вы не можете их использовать # Сабтайтл (Если не нужен - оставить пустую строку (""))
-activation:
-  change:
-    info: <#A55AE3>| <white>Вы %activation_status% <white>активацию %portal_name% <white>порталов # Изменение возможности активации порталов
-    portals:
-      - <#A55AE3>энд # Энд портал
-      - <#D5352B>незер # Незер портал
-    states:
-      - <red>выключили # Отключено
-      - <green>включили # Включено
-  can-not-activate: # Сообщение при попытке активировать портал, активация которого выключена. Оставьте пустую строку, чтобы выключить
-    portals:
-      end: <#A55AE3>| <white>Активация <#A55AE3>энд <white>порталов отключена
-destination:
-  change:
-    info: <#A55AE3>| <white>Вы %destination_status% <white>изменение места назначения %portal_name% <white>порталов # Изменение состояния порталов
-    portals:
-      - <#A55AE3>энд # Энд портал
-      - <#D5352B>незер # Незер портал
-    states:
-      - <red>выключили # Отключено
-      - <green>включили # Включено
-  setspawn:
-    # Изменение координат места назначения
-    info: |-
-      <#A55AE3>|
-      <#A55AE3>| » Изменение точки назначения портала
-      <#A55AE3>|
-      <#A55AE3>| <white>Вы установили точку спавна для %portal_name% <white>порталов
-      <#A55AE3>| <white>Мир » <#A55AE3>%world_name%
-      <#A55AE3>| <white>X » <#A55AE3>%coords_x% | <white>Y » <#A55AE3>%coords_y% | <white>Z » <#A55AE3>%coords_z%
-      <#A55AE3>| <white>Yaw » <#A55AE3>%coords_yaw% | <white>Pitch » <#A55AE3>%coords_pitch%
-      <#A55AE3>|
-    portals:
-      - <#A55AE3>энд # Энд портал
-      - <#D5352B>незер # Незер портал
+command-help: |-
+  <#A55AE3>| » Команды
+  <#A55AE3>| <white>/tportals info » <#A55AE3>Пресеты и статусы групп
+  <#A55AE3>| <white>/tportals group » <#A55AE3>Управление группами
+  <#A55AE3>| <white>/tportals reload » <#A55AE3>Перечитать настройки и пресеты
+  <#A55AE3>| <white>/tportals help » <#A55AE3>Показать эту справку
+preset-commands:
+  empty: <gray>Пресеты порталов не загружены
+  no-groups: <gray>Групп нет
+  enabled: <#9BC8AD>включено
+  disabled: <red>выключено
+preset-guide:
+  group-usage: |-
+    <#A55AE3>| » Пример переключения
+    <#A55AE3>| <white>/tportals group nether on-enter #1 toggle
+    <#A55AE3>| <white>nether<#A55AE3> — пресет, <white>on-enter<#A55AE3> — вход
+    <#A55AE3>| <white>on-activate<#A55AE3> — активация, <white>#1<#A55AE3> — группа из /tportals info
+    <#A55AE3>| <white>enable<#A55AE3> — вкл, <white>disable<#A55AE3> — выкл, <white>toggle<#A55AE3> — переключить
+preset-info:
+  empty: '<#A55AE3>| %no-presets%'
+  preset: '<#A55AE3>| » <white>%preset%</white> (%type%)'
+  trigger: '<#A55AE3>| %trigger%'
+  trigger-empty: '<#A55AE3>| %trigger% » %no-groups%'
+  group: '<#A55AE3>|   <white>%group%</white> » %status%'
+  preset-separator: '<#A55AE3>|'
+  group-label: '#%number%%id%'
+  group-id: ' %id%'
+  types:
+    NETHER: <red>Незер
+    THE_END: <light_purple>Энд
+  triggers:
+    on-enter: <#9BC8AD>Вход (on-enter)
+    on-activate: <#D9BF86>Активация (on-activate)
 reload:
   info: <#A55AE3>| <green>Плагин перезагружен! # Сообщение при перезагрузке плагина

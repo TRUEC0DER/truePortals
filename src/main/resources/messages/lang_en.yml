@@ -1,6 +1,5 @@
 not-perms: <#A55AE3>| <red>You don't have permissions to use this command # When player don't have perms to use plugin commands
 need-correct-args: <#A55AE3>| <red>Need more or correct args to use this command # When need more or correct args
-only-player: <#A55AE3>| <red>This command can use only players # When command only for players use not player
 update:
   notify:
     # Information about update
@@ -33,90 +32,38 @@ update:
       <#A55AE3>|
       <#A55AE3>| truePortals » <red>Failed to update plugin
       <#A55AE3>|
-help:
-  # Plugin help message
-  info: |-
-    <#A55AE3>|
-    <#A55AE3>| » Plugin commands
-    <#A55AE3>|
-    <#A55AE3>| <white>/tportals status <end | nether> <enable | disable> » <#A55AE3>Change the portals status
-    <#A55AE3>| <white>/tportals destination <end | nether> <spawn> » <#A55AE3>Teleport to destination spawn
-    <#A55AE3>| <white>/tportals destination <end | nether> <setspawn> » <#A55AE3>Change destination spawn
-    <#A55AE3>| <white>/tportals destination <end | nether> <enable | disable> » <#A55AE3>Switch destination change status
-    <#A55AE3>| <white>/tportals reload » <#A55AE3>Reload plugin
-    <#A55AE3>|
-status:
-  info:
-    # Info about portals statuses
-    info: |-
-      <#A55AE3>|
-      <#A55AE3>| » Portals status
-      <#A55AE3>|
-      <#A55AE3>| <white>End-portals » %end_portal_status%
-      <#A55AE3>| <white>Nether-portals » %nether_portal_status%
-      <#A55AE3>|
-      <#A55AE3>| » Activation status
-      <#A55AE3>|
-      <#A55AE3>| <white>End-portals » %end_activation_status%
-      <#A55AE3>| <white>Nether-portals » %nether_activation_status%
-      <#A55AE3>|
-      <#A55AE3>| » Destination status
-      <#A55AE3>|
-      <#A55AE3>| <white>End-portals » %end_destination_status%
-      <#A55AE3>| <white>Nether-portals » %nether_destination_status%
-      <#A55AE3>|
-    states:
-      - <red>disabled # Disabled placeholder
-      - <green>enabled # Enabled placeholder
-  change:
-    info: <#A55AE3>| You %portal_status% %portal_name% <white>portals # Changed portal status message
-    portals:
-      - <#A55AE3>end # End placeholder
-      - <#D5352B>nether # Nether placeholder
-    states:
-      - <red>disabled # Disabled placeholder
-      - <green>enabled # Enabled placeholder
-  can-not-use: # Message when player don't have permission to use disabled portal
-    end:
-      title: <#A55AE3>End <white>portals are disabled # Title (Make an empty string ("") if you don't need)
-      subtitle: <red>You can't use them # Subtitle (Make an empty string ("") if you don't need)
-    nether:
-      title: <#D5352B>Nether <white>portals are disabled # Title (Make an empty string ("") if you don't need)
-      subtitle: <red>You can't use them # Subtitle (Make an empty string ("") if you don't need)
-activation:
-  change:
-    info: <#A55AE3>| <white>You %activation_status% <white>change the activation for %portal_name% <white>portals # Changed portal activation possibility
-    portals:
-      - <#A55AE3>end # End placeholder
-      - <#D5352B>nether # Nether placeholder
-    states:
-      - <red>disabled # Disabled placeholder
-      - <green>enabled # Enabled placeholder
-  can-not-activate: # Message when player tries to activate the disabled activation portal. Make empty value for disable
-    portals:
-      end: <#A55AE3>| <#A55AE3>End <white>portals activation are disabled
-destination:
-  change:
-    info: <#A55AE3>| <white>You %destination_status% <white>change the destinations for %portal_name% <white>portals # Changed portal status message
-    portals:
-      - <#A55AE3>end # End placeholder
-      - <#D5352B>nether # Nether placeholder
-    states:
-      - <red>disabled # Disabled placeholder
-      - <green>enabled # Enabled placeholder
-  setspawn:
-    # Change the destination coords
-    info: |-
-      <#A55AE3>|
-      <#A55AE3>| » Change portals destination
-      <#A55AE3>|
-      <#A55AE3>| <white>You set the %portal_name% <white>portals spawn point
-      <#A55AE3>| <white>World » <#A55AE3>%world_name%
-      <#A55AE3>| <white>X » <#A55AE3>%coords_x% | <white>Y » <#A55AE3>%coords_y% | <white>Z » <#A55AE3>%coords_z%
-      <#A55AE3>| <white>Yaw » <#A55AE3>%coords_yaw% | <white>Pitch » <#A55AE3>%coords_pitch%
-      <#A55AE3>|
-    portals:
-      - <#A55AE3>end # End placeholder
-      - <#D5352B>nether # Nether placeholder
+command-help: |-
+  <#A55AE3>| » Commands
+  <#A55AE3>| <white>/tportals info » <#A55AE3>View presets and group states
+  <#A55AE3>| <white>/tportals group » <#A55AE3>Manage groups
+  <#A55AE3>| <white>/tportals reload » <#A55AE3>Reload settings and presets
+  <#A55AE3>| <white>/tportals help » <#A55AE3>Show this help
+preset-commands:
+  empty: <gray>No portal presets loaded
+  no-groups: <gray>No groups
+  enabled: <#9BC8AD>enabled
+  disabled: <red>disabled
+preset-guide:
+  group-usage: |-
+    <#A55AE3>| » Toggle example
+    <#A55AE3>| <white>/tportals group nether on-enter #1 toggle
+    <#A55AE3>| <white>nether<#A55AE3> — preset, <white>on-enter<#A55AE3> — entry
+    <#A55AE3>| <white>on-activate<#A55AE3> — activation, <white>#1<#A55AE3> — group from /tportals info
+    <#A55AE3>| <white>enable<#A55AE3> — on, <white>disable<#A55AE3> — off, <white>toggle<#A55AE3> — switch
+preset-info:
+  empty: '<#A55AE3>| %no-presets%'
+  preset: '<#A55AE3>| » <white>%preset%</white> (%type%)'
+  trigger: '<#A55AE3>| %trigger%'
+  trigger-empty: '<#A55AE3>| %trigger% » %no-groups%'
+  group: '<#A55AE3>|   <white>%group%</white> » %status%'
+  preset-separator: '<#A55AE3>|'
+  group-label: '#%number%%id%'
+  group-id: ' %id%'
+  types:
+    NETHER: <red>Nether
+    THE_END: <light_purple>End
+  triggers:
+    on-enter: <#9BC8AD>Entry (on-enter)
+    on-activate: <#D9BF86>Activation (on-activate)
 reload:
   info: <#A55AE3>| <green>Plugin reloaded! # Plugin reload message
