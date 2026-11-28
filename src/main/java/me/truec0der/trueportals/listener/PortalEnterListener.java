@@ -1,43 +1,44 @@
 package me.truec0der.trueportals.listener;
 
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
-import me.truec0der.trueportals.interfaces.service.portal.PortalEnterService;
-import org.bukkit.World;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
+import me.truec0der.trueportals.instruction.InstructionContext;
+import me.truec0der.trueportals.interfaces.service.portal.PortalService;
+import org.bukkit.Location;
+import org.bukkit.World.Environment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
 
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PortalEnterListener implements Listener {
-    private PortalEnterService portalEnterService;
+    private final PortalService portalService;
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     private void onPlayerPortal(PlayerPortalEvent event) {
-        Player player = event.getPlayer();
-
-        World.Environment toWorld = event.getTo().getWorld().getEnvironment();
-        World.Environment fromWorld = event.getFrom().getWorld().getEnvironment();
-
-        boolean handlePortalTeleport = portalEnterService.handlePortalTeleport(player, fromWorld, toWorld);
-
-        event.setCancelled(handlePortalTeleport);
+        Environment type = switch (event.getCause()) {
+            case NETHER_PORTAL -> Environment.NETHER;
+            case END_PORTAL -> Environment.THE_END;
+            default -> portalType(environment(event.getFrom()), environment(event.getTo()));
+        };
+        if (type != null) portalService.enter(type, new InstructionContext(event.getPlayer(), () -> event.setCancelled(true)));
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     private void onEntityPortal(EntityPortalEvent event) {
-        Entity entity = event.getEntity();
+        Environment from = environment(event.getFrom());
+        Environment to = environment(event.getTo());
+        Environment type = portalType(from, to);
+        if (type != null) portalService.enter(type, new InstructionContext(event.getEntity(), () -> event.setCancelled(true)));
+    }
 
-        World.Environment toWorld = event.getTo().getWorld().getEnvironment();
-        World.Environment fromWorld = event.getFrom().getWorld().getEnvironment();
+    private static Environment portalType(Environment from, Environment to) {
+        if (to == Environment.THE_END || to == Environment.NETHER) return to;
+        if (from == Environment.THE_END || from == Environment.NETHER) return from;
+        return null;
+    }
 
-        boolean handlePortalTeleport = portalEnterService.handlePortalTeleport(entity, fromWorld, toWorld);
-
-        event.setCancelled(handlePortalTeleport);
+    private static Environment environment(Location location) {
+        return location == null || location.getWorld() == null ? null : location.getWorld().getEnvironment();
     }
 }
