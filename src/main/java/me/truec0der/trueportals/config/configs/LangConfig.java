@@ -6,39 +6,38 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
-import java.util.List;
 
 @Getter
 public class LangConfig extends ConfigHolder {
-    private String prefix;
     private String notPerms;
     private String needCorrectArgs;
-    private String onlyPlayer;
     private String updateNotify;
     private String updateNotifyFailed;
     private String updateVersionInfoLine;
     private String updateAction;
     private String updateActionFailed;
     private String helpInfo;
-    private String statusInfo;
-    private List<String> statusInfoStates;
-    private String statusChangeInfo;
-    private List<String> statusChangePortals;
-    private List<String> statusChangeStates;
-    private String destinationChangeInfo;
-    private List<String> destinationChangePortals;
-    private List<String> destinationChangeStates;
-    private String activationChangeInfo;
-    private List<String> activationChangePortals;
-    private List<String> activationChangeStates;
-    private String activationCanNotEnd;
-    private String destinationSetSpawnInfo;
-    private List<String> destinationSetSpawnPortals;
-    private String statusCanNotUseEndTitle;
-    private String statusCanNotUseEndSubtitle;
-    private String statusCanNotUseNetherTitle;
-    private String statusCanNotUseNetherSubtitle;
     private String reloadInfo;
+    private String noPresets;
+    private String noPresetGroups;
+    private String groupEnabled;
+    private String groupDisabled;
+
+    public String getGroupStatus(boolean enabled) {
+        return enabled ? groupEnabled : groupDisabled;
+    }
+
+    public String getPresetGuide(String key) {
+        return getConfig().getString("preset-guide." + key);
+    }
+
+    public String getPresetInfo(String key) {
+        return getConfig().getString("preset-info." + key);
+    }
+
+    public String getPresetSeparator() {
+        return getConfig().getString("preset-info.preset-separator", "<#A55AE3>|");
+    }
 
     public LangConfig(Plugin plugin, File filePath, String file, String defaultFile) {
         super(plugin, filePath, file, defaultFile);
@@ -50,43 +49,19 @@ public class LangConfig extends ConfigHolder {
     public void init() {
         YamlConfiguration config = this.getConfig();
 
-        prefix = config.getString("prefix");
         notPerms = config.getString("not-perms");
         needCorrectArgs = config.getString("need-correct-args");
-        onlyPlayer = config.getString("only-player");
         updateNotify = config.getString("update.notify.info");
         updateNotifyFailed = config.getString("update.notify.failed");
         updateVersionInfoLine = config.getString("update.version.info.line");
         updateAction = config.getString("update.action.info");
         updateActionFailed = config.getString("update.action.failed");
 
-        helpInfo = config.getString("help.info");
-
-        statusInfo = config.getString("status.info.info");
-        statusInfoStates = config.getStringList("status.info.states");
-
-        statusChangeInfo = config.getString("status.change.info");
-        statusChangePortals = config.getStringList("status.change.portals");
-        statusChangeStates = config.getStringList("status.change.states");
-
-        activationChangeInfo = config.getString("activation.change.info");
-        activationChangePortals = config.getStringList("activation.change.portals");
-        activationChangeStates = config.getStringList("activation.change.states");
-
-        activationCanNotEnd = config.getString("activation.can-not-activate.portals.end");
-
-        destinationChangeInfo = config.getString("destination.change.info");
-        destinationChangePortals = config.getStringList("destination.change.portals");
-        destinationChangeStates = config.getStringList("destination.change.states");
-
-        destinationSetSpawnInfo = config.getString("destination.setspawn.info");
-        destinationSetSpawnPortals = config.getStringList("destination.setspawn.portals");
-
-        statusCanNotUseEndTitle = config.getString("status.can-not-use.end.title");
-        statusCanNotUseEndSubtitle = config.getString("status.can-not-use.end.subtitle");
-        statusCanNotUseNetherTitle = config.getString("status.can-not-use.nether.title");
-        statusCanNotUseNetherSubtitle = config.getString("status.can-not-use.nether.subtitle");
-
+        helpInfo = config.getString("command-help");
         reloadInfo = config.getString("reload.info");
+        noPresets = config.getString("preset-commands.empty");
+        noPresetGroups = config.getString("preset-commands.no-groups");
+        groupEnabled = config.getString("preset-commands.enabled");
+        groupDisabled = config.getString("preset-commands.disabled");
     }
 }

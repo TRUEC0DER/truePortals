@@ -1,0 +1,24 @@
+# Set enabled to true for the groups you want, then run /trueportals reload.
+# An applied cancel stops the chain before redirect.
+# Choose a loaded world and safe coordinates before enabling redirect.
+type: END
+
+actions:
+  on-activate:
+    - id: deny-activate
+      enabled: false
+      run:
+        - 'title subtitle:"<red>You cannot place an Eye of Ender here"'
+        - 'cancel'
+
+  on-enter:
+    - id: deny-entry
+      enabled: false
+      run:
+        - 'title title:"<red>End portal closed" subtitle:"<gray>Passage is disabled"'
+        - 'cancel'
+
+    - id: redirect
+      enabled: false
+      run:
+        - 'destination world:world_nether x:0 y:0 z:0 yaw:0 pitch:0'
