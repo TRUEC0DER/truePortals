@@ -37,7 +37,9 @@ public class PortalServiceImpl implements PortalService {
         boolean bypassCancel = player != null && (player.hasPermission("trueportals.except.portal." + preset.id())
                 || (trigger == Trigger.ENTER && player.hasPermission("trueportals.except.portal")));
         List<Instruction> chain = preset.chain(trigger, group -> !bypassCancel
-                || group.instructions().stream().noneMatch(instruction -> instruction.getAction().getKey().equals("cancel")));
+                || group.instructions().stream()
+                .map(instruction -> instruction.getAction().getKey())
+                .noneMatch(key -> key.equals("cancel") || key.equals("cancel-event")));
         if (chain.isEmpty()) return;
 
         if (player != null && player.hasPermission("trueportals.except.destination")) {

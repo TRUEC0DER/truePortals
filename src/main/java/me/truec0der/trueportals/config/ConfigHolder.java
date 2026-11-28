@@ -1,6 +1,7 @@
 package me.truec0der.trueportals.config;
 
 import lombok.Getter;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
@@ -8,6 +9,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public abstract class ConfigHolder {
     private final Plugin plugin;
@@ -17,6 +22,11 @@ public abstract class ConfigHolder {
     private File configFile;
     @Getter
     private YamlConfiguration config;
+
+    protected ConfigHolder(File configFile) {
+        this(null, configFile.getAbsoluteFile().getParentFile(), configFile.getName());
+        this.configFile = configFile;
+    }
 
     public ConfigHolder(Plugin plugin, File filePath, String file) {
         this.plugin = plugin;
@@ -32,12 +42,50 @@ public abstract class ConfigHolder {
     }
 
     public void save() {
-        save(config, configFile);
+        try {
+            saveChecked();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    protected final void saveChecked() throws IOException {
+        if (plugin != null) {
+            config.save(configFile);
+            return;
+        }
+
+        Path target = configFile.toPath().toAbsolutePath();
+        Path parent = target.getParent();
+        Files.createDirectories(parent);
+        Path temporary = Files.createTempFile(parent, "config-", ".tmp");
+        try {
+            config.save(temporary.toFile());
+            try {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
 
     public void load() {
-        if (defaultFile == null) load(filePath, file);
-        if (defaultFile != null) load(filePath, file, defaultFile);
+        if (plugin == null) {
+            YamlConfiguration loaded = new YamlConfiguration();
+            loaded.options().parseComments(true);
+            try {
+                loaded.load(configFile);
+            } catch (IOException | InvalidConfigurationException e) {
+                throw new IllegalArgumentException(e.getMessage(), e);
+            }
+            config = loaded;
+        } else if (defaultFile == null) {
+            load(filePath, file);
+        } else {
+            load(filePath, file, defaultFile);
+        }
     }
 
     public void loadAndSave() {
@@ -46,7 +94,8 @@ public abstract class ConfigHolder {
     }
 
     public void reload() {
-        loadAndSave();
+        load();
+        if (plugin != null) save();
         init();
     }
 
@@ -89,14 +138,6 @@ public abstract class ConfigHolder {
         if (!resultConfigFile.exists()) this.plugin.saveResource(resultFile, false);
 
         copyDefaults(config, resultFile);
-    }
-
-    private void save(YamlConfiguration config, File configFile) {
-        try {
-            config.save(configFile);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 
     private void copyDefaults(YamlConfiguration config, String file) {
