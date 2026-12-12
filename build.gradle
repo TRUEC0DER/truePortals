@@ -36,7 +36,6 @@ int targetJavaVersion = readPluginProperty("java.version", 17) as Integer
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:${paperPaperVersion}")
-    testImplementation("io.papermc.paper:paper-api:${paperPaperVersion}")
     compileOnly("me.clip:placeholderapi:2.12.3") { transitive = false }
     implementation("org.bstats:bstats-bukkit:3.0.2")
 
