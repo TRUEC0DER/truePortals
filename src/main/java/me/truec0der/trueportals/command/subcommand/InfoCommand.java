@@ -37,6 +37,7 @@ public record InfoCommand(ReloadService settings) implements SubCommand {
                     "type", MessageUtil.create(lang.getPresetInfo("types." + preset.type().name())),
                     "type-id", Component.text(preset.type().name()))));
             for (PortalTrigger trigger : PortalTrigger.values()) {
+                if (!preset.type().supports(trigger)) continue;
                 List<PortalPresetGroup> groups = preset.groups(trigger);
                 Component triggerLabel = MessageUtil.create(lang.getPresetInfo("triggers." + trigger.key()));
                 Component triggerId = Component.text(trigger.key());

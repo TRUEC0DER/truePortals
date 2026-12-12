@@ -62,6 +62,7 @@ preset-info:
   types:
     NETHER: <red>Nether
     THE_END: <light_purple>End
+    REGION: <#9BC8AD>Region
   triggers:
     on-enter: <#9BC8AD>Entry (on-enter)
     on-activate: <#D9BF86>Activation (on-activate)

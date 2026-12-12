@@ -7,7 +7,9 @@ import me.truec0der.trueportals.portal.PortalType;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,17 +19,33 @@ public final class PortalPresetRegistry {
     private final Path directory;
     private final InstructionParser parser;
     private final Map<String, PortalPreset> presets = new TreeMap<>();
+    private final Map<String, List<PortalPreset>> regionsByWorld = new HashMap<>();
     private final Map<PortalType, String> vanilla = new EnumMap<>(PortalType.class);
 
     public PortalPresetRegistry(Path directory, InstructionParser parser) {
         this.directory = directory;
         this.parser = parser;
         load();
+        indexRegions();
     }
 
     public PortalPreset vanilla(PortalType type) {
         String id = vanilla.get(type);
         return id == null ? null : presets.get(id);
+    }
+
+    public List<PortalPreset> regions(String world) {
+        return regionsByWorld.getOrDefault(world, List.of());
+    }
+
+    private void indexRegions() {
+        regionsByWorld.clear();
+        for (PortalPreset preset : presets.values()) {
+            if (preset.region() != null) {
+                regionsByWorld.computeIfAbsent(preset.region().world(), world -> new ArrayList<>()).add(preset);
+            }
+        }
+        regionsByWorld.replaceAll((world, regions) -> List.copyOf(regions));
     }
 
     public PortalPreset find(String id) {
@@ -42,9 +60,11 @@ public final class PortalPresetRegistry {
         try (var files = Files.newDirectoryStream(Files.createDirectories(directory), "*.yml")) {
             for (Path file : files) {
                 PortalPreset preset = new PortalPresetConfig(file, parser).preset();
-                String previous = vanilla.putIfAbsent(preset.type(), preset.id());
-                if (previous != null) {
-                    throw new IllegalArgumentException(file + ": " + preset.type() + " already configured by " + previous);
+                if (preset.type() != PortalType.REGION) {
+                    String previous = vanilla.putIfAbsent(preset.type(), preset.id());
+                    if (previous != null) {
+                        throw new IllegalArgumentException(file + ": " + preset.type() + " already configured by " + previous);
+                    }
                 }
                 presets.put(preset.id(), preset);
             }
@@ -80,6 +100,7 @@ public final class PortalPresetRegistry {
             throw new IllegalArgumentException(file + ": " + e.getMessage(), e);
         }
         presets.put(disk.id(), config.preset());
+        if (disk.type() == PortalType.REGION) indexRegions();
         return enabled;
     }
 }

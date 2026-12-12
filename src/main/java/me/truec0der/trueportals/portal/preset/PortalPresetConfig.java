@@ -5,6 +5,7 @@ import me.truec0der.trueportals.instruction.Instruction;
 import me.truec0der.trueportals.instruction.InstructionParser;
 import me.truec0der.trueportals.portal.PortalTrigger;
 import me.truec0der.trueportals.portal.PortalType;
+import me.truec0der.trueportals.portal.region.PortalRegion;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -49,6 +50,7 @@ public final class PortalPresetConfig extends ConfigHolder {
     }
 
     private PortalPreset parse() {
+        PortalRegion region = type == PortalType.REGION ? parseRegion() : null;
         var actions = config.getConfigurationSection("actions");
         if (actions == null) throw new IllegalArgumentException("Missing actions section");
 
@@ -56,12 +58,30 @@ public final class PortalPresetConfig extends ConfigHolder {
         for (String key : actions.getKeys(false)) {
             PortalTrigger trigger = PortalTrigger.fromKey(key);
             if (trigger == null) throw new IllegalArgumentException("Unknown portal trigger '" + key + "'");
+            if (!type.supports(trigger)) throw new IllegalArgumentException(type + " does not support " + key);
             if (!(actions.get(key) instanceof List<?> groups)) {
                 throw new IllegalArgumentException(key + " must be a list of groups");
             }
             groupsByTrigger.put(trigger, parseGroups(trigger, groups));
         }
-        return new PortalPreset(id, type, groupsByTrigger);
+        return new PortalPreset(id, type, region, groupsByTrigger);
+    }
+
+    private PortalRegion parseRegion() {
+        if (!config.isString("region.world")) throw new IllegalArgumentException("Expected a world name in region.world");
+        String world = config.getString("region.world");
+        int[] min = coordinates("region.min");
+        int[] max = coordinates("region.max");
+        return new PortalRegion(world, min[0], min[1], min[2], max[0], max[1], max[2]);
+    }
+
+    private int[] coordinates(String path) {
+        List<?> values = config.getList(path);
+        if (values == null || values.size() != 3 || !(values.get(0) instanceof Integer x)
+                || !(values.get(1) instanceof Integer y) || !(values.get(2) instanceof Integer z)) {
+            throw new IllegalArgumentException(path + " must contain three block coordinates [x, y, z]");
+        }
+        return new int[]{x, y, z};
     }
 
     private List<PortalPresetGroup> parseGroups(PortalTrigger trigger, List<?> groups) {

@@ -9,6 +9,7 @@ import me.truec0der.trueportals.instruction.InstructionRegistry;
 import me.truec0der.trueportals.portal.PortalService;
 import me.truec0der.trueportals.portal.listener.PortalActivateListener;
 import me.truec0der.trueportals.portal.listener.PortalEnterListener;
+import me.truec0der.trueportals.portal.region.RegionListener;
 import me.truec0der.trueportals.update.PluginUpdateService;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
@@ -25,7 +26,7 @@ public final class TruePortals extends JavaPlugin {
 
         PortalService portals = new PortalService(settings, executor);
         initCommands(settings);
-        initListeners(portals);
+        initListeners(portals, settings);
         initMetrics(settings);
 
         MainConfig main = settings.current().main();
@@ -48,10 +49,11 @@ public final class TruePortals extends JavaPlugin {
         command.setTabCompleter(handler);
     }
 
-    private void initListeners(PortalService portals) {
+    private void initListeners(PortalService portals, ReloadService settings) {
         var manager = getServer().getPluginManager();
         manager.registerEvents(new PortalEnterListener(portals), this);
         manager.registerEvents(new PortalActivateListener(portals), this);
+        manager.registerEvents(new RegionListener(this, settings, portals), this);
     }
 
     private void initMetrics(ReloadService settings) {

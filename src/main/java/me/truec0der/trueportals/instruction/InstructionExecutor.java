@@ -1,9 +1,10 @@
 package me.truec0der.trueportals.instruction;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class InstructionExecutor {
-    public void execute(List<Instruction> instructions, InstructionContext context) {
+    public void execute(List<Instruction> instructions, InstructionContext context, Consumer<Runnable> dispatch) {
         int end = instructions.size();
         boolean cancelEvent = false;
 
@@ -24,9 +25,12 @@ public final class InstructionExecutor {
             context.cancelOriginalEvent();
         }
 
-        for (int i = 0; i < end; i++) {
-            Instruction instruction = instructions.get(i);
-            instruction.getAction().getHandler().accept(instruction, context);
-        }
+        if (end == 0) return;
+        List<Instruction> reachable = instructions.subList(0, end);
+        dispatch.accept(() -> {
+            for (Instruction instruction : reachable) {
+                instruction.getAction().getHandler().accept(instruction, context);
+            }
+        });
     }
 }
