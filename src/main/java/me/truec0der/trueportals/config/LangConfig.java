@@ -1,53 +1,42 @@
-package me.truec0der.trueportals.config.configs;
+package me.truec0der.trueportals.config;
 
 import lombok.Getter;
-import me.truec0der.trueportals.config.ConfigHolder;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
-import java.io.File;
-
 @Getter
-public class LangConfig extends ConfigHolder {
-    private String notPerms;
-    private String needCorrectArgs;
-    private String updateNotify;
-    private String updateNotifyFailed;
-    private String updateVersionInfoLine;
-    private String updateAction;
-    private String updateActionFailed;
-    private String helpInfo;
-    private String reloadInfo;
-    private String noPresets;
-    private String noPresetGroups;
-    private String groupEnabled;
-    private String groupDisabled;
+public final class LangConfig extends ConfigHolder {
+    private final String notPerms;
+    private final String needCorrectArgs;
+    private final String updateNotify;
+    private final String updateNotifyFailed;
+    private final String updateVersionInfoLine;
+    private final String updateAction;
+    private final String updateActionFailed;
+    private final String helpInfo;
+    private final String reloadInfo;
+    private final String noPresets;
+    private final String noPresetGroups;
+    private final String groupEnabled;
+    private final String groupDisabled;
 
     public String getGroupStatus(boolean enabled) {
         return enabled ? groupEnabled : groupDisabled;
     }
 
     public String getPresetGuide(String key) {
-        return getConfig().getString("preset-guide." + key);
+        return config.getString("preset-guide." + key);
     }
 
     public String getPresetInfo(String key) {
-        return getConfig().getString("preset-info." + key);
+        return config.getString("preset-info." + key);
     }
 
     public String getPresetSeparator() {
-        return getConfig().getString("preset-info.preset-separator", "<#A55AE3>|");
+        return config.getString("preset-info.preset-separator", "<#A55AE3>|");
     }
 
-    public LangConfig(Plugin plugin, File filePath, String file, String defaultFile) {
-        super(plugin, filePath, file, defaultFile);
-        loadAndSave();
-        init();
-    }
-
-    @Override
-    public void init() {
-        YamlConfiguration config = this.getConfig();
+    public LangConfig(Plugin plugin, String locale) {
+        super(plugin, "messages/lang_" + locale + ".yml", "messages/lang_en.yml");
 
         notPerms = config.getString("not-perms");
         needCorrectArgs = config.getString("need-correct-args");

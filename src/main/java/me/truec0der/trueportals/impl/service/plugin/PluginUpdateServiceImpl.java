@@ -3,7 +3,7 @@ package me.truec0der.trueportals.impl.service.plugin;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import me.truec0der.trueportals.config.configs.LangConfig;
+import me.truec0der.trueportals.config.LangConfig;
 import me.truec0der.trueportals.entity.PluginVersionEntity;
 import me.truec0der.trueportals.interfaces.service.plugin.PluginUpdateService;
 import me.truec0der.trueportals.util.MessageUtil;

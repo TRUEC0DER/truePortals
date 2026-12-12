@@ -1,13 +1,12 @@
 package me.truec0der.trueportals.command.subcommand;
 
 import me.truec0der.trueportals.command.SubCommand;
-import me.truec0der.trueportals.config.configs.LangConfig;
-import me.truec0der.trueportals.interfaces.service.plugin.PluginReloadService;
+import me.truec0der.trueportals.config.ReloadService;
 import me.truec0der.trueportals.util.MessageUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 
-public record ReloadCommand(PluginReloadService settings, LangConfig lang) implements SubCommand {
+public record ReloadCommand(ReloadService settings) implements SubCommand {
     @Override
     public String name() {
         return "reload";
@@ -22,7 +21,7 @@ public record ReloadCommand(PluginReloadService settings, LangConfig lang) imple
             sender.sendMessage(Component.text(e.getMessage()));
             return true;
         }
-        sender.sendMessage(MessageUtil.create(lang.getReloadInfo()));
+        sender.sendMessage(MessageUtil.create(settings.current().lang().getReloadInfo()));
         return true;
     }
 }

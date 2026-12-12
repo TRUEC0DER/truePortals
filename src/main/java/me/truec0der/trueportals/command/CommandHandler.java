@@ -4,9 +4,7 @@ import me.truec0der.trueportals.command.subcommand.GroupCommand;
 import me.truec0der.trueportals.command.subcommand.HelpCommand;
 import me.truec0der.trueportals.command.subcommand.InfoCommand;
 import me.truec0der.trueportals.command.subcommand.ReloadCommand;
-import me.truec0der.trueportals.config.PortalPresets;
-import me.truec0der.trueportals.config.configs.LangConfig;
-import me.truec0der.trueportals.interfaces.service.plugin.PluginReloadService;
+import me.truec0der.trueportals.config.ReloadService;
 import me.truec0der.trueportals.util.MessageUtil;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -19,15 +17,15 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class CommandHandler implements TabExecutor {
-    private final LangConfig lang;
+    private final ReloadService settings;
     private final Map<String, SubCommand> commands = new LinkedHashMap<>();
 
-    public CommandHandler(PluginReloadService reload, LangConfig lang, PortalPresets presets) {
-        this.lang = lang;
-        register(new ReloadCommand(reload, lang));
-        register(new HelpCommand(lang));
-        register(new GroupCommand(presets, lang));
-        register(new InfoCommand(presets, lang));
+    public CommandHandler(ReloadService settings) {
+        this.settings = settings;
+        register(new ReloadCommand(settings));
+        register(new HelpCommand(settings));
+        register(new GroupCommand(settings));
+        register(new InfoCommand(settings));
     }
 
     private void register(SubCommand command) {
@@ -39,13 +37,13 @@ public final class CommandHandler implements TabExecutor {
         String name = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         SubCommand subCommand = commands.get(name);
         if (subCommand != null && !sender.hasPermission(subCommand.permission())) {
-            sender.sendMessage(MessageUtil.create(lang.getNotPerms()));
+            sender.sendMessage(MessageUtil.create(settings.current().lang().getNotPerms()));
             return true;
         }
 
         String[] arguments = args.length == 0 ? args : Arrays.copyOfRange(args, 1, args.length);
         if (subCommand == null || !subCommand.execute(sender, arguments)) {
-            sender.sendMessage(MessageUtil.create(lang.getNeedCorrectArgs()));
+            sender.sendMessage(MessageUtil.create(settings.current().lang().getNeedCorrectArgs()));
         }
         return true;
     }

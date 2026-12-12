@@ -1,160 +1,92 @@
 package me.truec0der.trueportals.config;
 
-import lombok.Getter;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 public abstract class ConfigHolder {
-    private final Plugin plugin;
-    private final File filePath;
-    private String file;
-    private String defaultFile;
-    private File configFile;
-    @Getter
-    private YamlConfiguration config;
+    private final Path file;
+    protected final YamlConfiguration config = new YamlConfiguration();
+    private boolean defaultsAdded;
 
-    protected ConfigHolder(File configFile) {
-        this(null, configFile.getAbsoluteFile().getParentFile(), configFile.getName());
-        this.configFile = configFile;
-    }
-
-    public ConfigHolder(Plugin plugin, File filePath, String file) {
-        this.plugin = plugin;
-        this.filePath = filePath;
+    protected ConfigHolder(Path file) {
         this.file = file;
-    }
-
-    public ConfigHolder(Plugin plugin, File filePath, String file, String defaultFile) {
-        this.plugin = plugin;
-        this.filePath = filePath;
-        this.file = file;
-        this.defaultFile = defaultFile;
-    }
-
-    public void save() {
+        config.options().parseComments(true);
         try {
-            saveChecked();
-        } catch (IOException e) {
-            e.printStackTrace();
+            config.load(file.toFile());
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new IllegalArgumentException(file + ": " + e.getMessage(), e);
         }
     }
 
-    protected final void saveChecked() throws IOException {
-        if (plugin != null) {
-            config.save(configFile);
-            return;
-        }
+    protected ConfigHolder(Plugin plugin, String file, String fallback) {
+        this.file = plugin.getDataFolder().toPath().resolve(file);
+        config.options().parseComments(true);
+        try {
+            var stream = plugin.getResource(file);
+            if (stream == null) stream = plugin.getResource(fallback);
+            if (stream == null) throw new IOException("Missing default resource " + fallback);
 
-        Path target = configFile.toPath().toAbsolutePath();
-        Path parent = target.getParent();
-        Files.createDirectories(parent);
-        Path temporary = Files.createTempFile(parent, "config-", ".tmp");
+            try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                if (Files.notExists(this.file)) {
+                    config.load(reader);
+                    defaultsAdded = true;
+                    return;
+                }
+                config.load(this.file.toFile());
+                var defaults = new YamlConfiguration();
+                defaults.load(reader);
+                mergeDefaults(defaults);
+            }
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new IllegalArgumentException(file + ": " + e.getMessage(), e);
+        }
+    }
+
+    private void mergeDefaults(YamlConfiguration defaults) {
+        for (String key : defaults.getKeys(true)) {
+            if (!config.contains(key)) {
+                if (defaults.isConfigurationSection(key)) continue;
+                config.set(key, defaults.get(key));
+                defaultsAdded = true;
+            } else if (defaults.isConfigurationSection(key) != config.isConfigurationSection(key)
+                    || defaults.isBoolean(key) && !config.isBoolean(key)
+                    || defaults.isString(key) && !config.isString(key)) {
+                throw new IllegalArgumentException(file + ": Invalid value for '" + key + "'");
+            }
+        }
+    }
+
+    final void saveDefaults() {
+        if (!defaultsAdded) return;
+        try {
+            save();
+        } catch (IOException e) {
+            throw new IllegalArgumentException(file + ": " + e.getMessage(), e);
+        }
+    }
+
+    protected final void save() throws IOException {
+        Path directory = file.toAbsolutePath().getParent();
+        Files.createDirectories(directory);
+        Path temporary = Files.createTempFile(directory, "config-", ".tmp");
         try {
             config.save(temporary.toFile());
             try {
-                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException e) {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
             }
         } finally {
             Files.deleteIfExists(temporary);
         }
     }
-
-    public void load() {
-        if (plugin == null) {
-            YamlConfiguration loaded = new YamlConfiguration();
-            loaded.options().parseComments(true);
-            try {
-                loaded.load(configFile);
-            } catch (IOException | InvalidConfigurationException e) {
-                throw new IllegalArgumentException(e.getMessage(), e);
-            }
-            config = loaded;
-        } else if (defaultFile == null) {
-            load(filePath, file);
-        } else {
-            load(filePath, file, defaultFile);
-        }
-    }
-
-    public void loadAndSave() {
-        load();
-        save();
-    }
-
-    public void reload() {
-        load();
-        if (plugin != null) save();
-        init();
-    }
-
-    public void reload(String file, String defaultFile) {
-        this.file = file;
-        this.defaultFile = defaultFile;
-
-        loadAndSave();
-        init();
-    }
-
-    private void load(File filePath, String file) {
-        File configFile = new File(filePath, file);
-
-        if (!configFile.exists()) {
-            this.plugin.saveResource(file, false);
-        }
-
-        this.configFile = configFile;
-        this.config = YamlConfiguration.loadConfiguration(configFile);
-
-        copyDefaults(config, file);
-    }
-
-    private void load(File filePath, String file, String defaultFile) {
-        File configFile = new File(filePath, file);
-
-        InputStream resourcePath = plugin.getResource(defaultFile);
-
-        String resultFile = (resourcePath != null) ? file : defaultFile;
-        File resultConfigFile = new File(filePath, resultFile);
-
-        if (!configFile.exists()) {
-            configFile = (resourcePath != null) ? configFile : new File(filePath, defaultFile);
-        }
-
-        this.configFile = configFile;
-        this.config = YamlConfiguration.loadConfiguration(configFile);
-
-        if (!resultConfigFile.exists()) this.plugin.saveResource(resultFile, false);
-
-        copyDefaults(config, resultFile);
-    }
-
-    private void copyDefaults(YamlConfiguration config, String file) {
-        try (InputStream defaultSettingsStream = plugin.getResource(file);
-             InputStreamReader reader = new InputStreamReader(defaultSettingsStream)) {
-
-            YamlConfiguration defaultSettings = YamlConfiguration.loadConfiguration(reader);
-
-            defaultSettings.getKeys(false).stream()
-                    .filter(key -> !config.contains(key))
-                    .forEach(key -> config.set(key, defaultSettings.get(key)));
-
-            save();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public abstract void init();
 }

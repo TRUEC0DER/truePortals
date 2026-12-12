@@ -1,11 +1,10 @@
 package me.truec0der.trueportals.command.subcommand;
 
 import me.truec0der.trueportals.command.SubCommand;
-import me.truec0der.trueportals.config.PortalPresets;
-import me.truec0der.trueportals.config.configs.LangConfig;
-import me.truec0der.trueportals.config.PortalPresets.Trigger;
-import me.truec0der.trueportals.config.PortalPresets.Preset;
-import me.truec0der.trueportals.config.PortalPresets.Group;
+import me.truec0der.trueportals.config.ReloadService;
+import me.truec0der.trueportals.portal.PortalTrigger;
+import me.truec0der.trueportals.portal.preset.PortalPreset;
+import me.truec0der.trueportals.portal.preset.PortalPresetGroup;
 import me.truec0der.trueportals.util.MessageUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -13,7 +12,7 @@ import org.bukkit.command.CommandSender;
 import java.util.List;
 import java.util.Map;
 
-public record InfoCommand(PortalPresets presets, LangConfig lang) implements SubCommand {
+public record InfoCommand(ReloadService settings) implements SubCommand {
     @Override
     public String name() {
         return "info";
@@ -22,7 +21,8 @@ public record InfoCommand(PortalPresets presets, LangConfig lang) implements Sub
     @Override
     public boolean execute(CommandSender sender, String[] args) {
         if (args.length != 0) return false;
-        List<Preset> all = presets.getAll();
+        var lang = settings.current().lang();
+        List<PortalPreset> all = settings.current().presets().getAll();
         if (all.isEmpty()) {
             sender.sendMessage(format("empty", Map.of("no-presets", MessageUtil.create(lang.getNoPresets()))));
             return true;
@@ -31,13 +31,13 @@ public record InfoCommand(PortalPresets presets, LangConfig lang) implements Sub
         String separator = lang.getPresetSeparator();
         for (int i = 0; i < all.size(); i++) {
             if (i > 0 && !separator.isEmpty()) sender.sendMessage(MessageUtil.create(separator));
-            Preset preset = all.get(i);
+            PortalPreset preset = all.get(i);
             sender.sendMessage(format("preset", Map.of(
                     "preset", Component.text(preset.id()),
                     "type", MessageUtil.create(lang.getPresetInfo("types." + preset.type().name())),
                     "type-id", Component.text(preset.type().name()))));
-            for (Trigger trigger : Trigger.values()) {
-                List<Group> groups = preset.groups(trigger);
+            for (PortalTrigger trigger : PortalTrigger.values()) {
+                List<PortalPresetGroup> groups = preset.groups(trigger);
                 Component triggerLabel = MessageUtil.create(lang.getPresetInfo("triggers." + trigger.key()));
                 Component triggerId = Component.text(trigger.key());
                 if (groups.isEmpty()) {
@@ -53,9 +53,10 @@ public record InfoCommand(PortalPresets presets, LangConfig lang) implements Sub
         return true;
     }
 
-    private void showGroups(CommandSender sender, List<Group> groups) {
+    private void showGroups(CommandSender sender, List<PortalPresetGroup> groups) {
+        var lang = settings.current().lang();
         for (int i = 0; i < groups.size(); i++) {
-            Group group = groups.get(i);
+            PortalPresetGroup group = groups.get(i);
             Component id = Component.text(group.id());
             Component suffix = group.id().isBlank() ? Component.empty() : format("group-id", Map.of("id", id));
             Component number = Component.text(i + 1);
@@ -68,6 +69,6 @@ public record InfoCommand(PortalPresets presets, LangConfig lang) implements Sub
     }
 
     private Component format(String key, Map<String, Component> placeholders) {
-        return MessageUtil.create(lang.getPresetInfo(key), placeholders);
+        return MessageUtil.create(settings.current().lang().getPresetInfo(key), placeholders);
     }
 }

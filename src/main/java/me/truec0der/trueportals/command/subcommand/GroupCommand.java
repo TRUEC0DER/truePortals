@@ -1,20 +1,18 @@
 package me.truec0der.trueportals.command.subcommand;
 
 import me.truec0der.trueportals.command.SubCommand;
-import me.truec0der.trueportals.config.PortalPresets;
-import me.truec0der.trueportals.config.configs.LangConfig;
-import me.truec0der.trueportals.config.PortalPresets.Trigger;
-import me.truec0der.trueportals.config.PortalPresets.Preset;
+import me.truec0der.trueportals.config.ReloadService;
+import me.truec0der.trueportals.portal.PortalTrigger;
+import me.truec0der.trueportals.portal.preset.PortalPreset;
 import me.truec0der.trueportals.util.MessageUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-public record GroupCommand(PortalPresets presets, LangConfig lang) implements SubCommand {
+public record GroupCommand(ReloadService settings) implements SubCommand {
     private static final List<String> OPERATIONS = List.of("enable", "disable", "toggle");
 
     @Override
@@ -24,42 +22,34 @@ public record GroupCommand(PortalPresets presets, LangConfig lang) implements Su
 
     @Override
     public List<String> completions(String[] args) {
-        if (args.length == 1) return presets.getAll().stream().map(Preset::id).toList();
-        Preset preset = presets.find(args[0]);
+        var presets = settings.current().presets();
+        if (args.length == 1) return presets.getAll().stream().map(PortalPreset::id).toList();
+        PortalPreset preset = presets.find(args[0]);
         if (preset == null) return List.of();
         if (args.length == 2) {
-            return Arrays.stream(Trigger.values())
+            return Arrays.stream(PortalTrigger.values())
                     .filter(trigger -> !preset.groups(trigger).isEmpty())
-                    .map(Trigger::key)
+                    .map(PortalTrigger::key)
                     .toList();
         }
         if (args.length == 4) return OPERATIONS;
         if (args.length != 3) return List.of();
 
-        try {
-            var groups = preset.groups(Trigger.fromKey(args[1].toLowerCase(Locale.ROOT)));
-            List<String> ids = new ArrayList<>();
-            for (int i = 0; i < groups.size(); i++) {
-                String id = groups.get(i).id();
-                boolean useNumber = id.isBlank() || id.matches("#[1-9][0-9]*") || id.chars().anyMatch(Character::isWhitespace);
-                ids.add(useNumber ? "#" + (i + 1) : id);
-            }
-            return ids;
-        } catch (IllegalArgumentException e) {
-            return List.of();
-        }
+        PortalTrigger trigger = PortalTrigger.fromKey(args[1].toLowerCase(Locale.ROOT));
+        return trigger == null ? List.of() : preset.groupSelectors(trigger);
     }
 
     @Override
     public boolean execute(CommandSender sender, String[] args) {
-        Trigger trigger = args.length == 4 ? Arrays.stream(Trigger.values())
-                .filter(value -> value.key().equalsIgnoreCase(args[1])).findFirst().orElse(null) : null;
+        var state = settings.current();
+        var lang = state.lang();
+        PortalTrigger trigger = args.length == 4 ? PortalTrigger.fromKey(args[1].toLowerCase(Locale.ROOT)) : null;
         if (trigger == null || !OPERATIONS.contains(args[3].toLowerCase(Locale.ROOT))) {
             sender.sendMessage(MessageUtil.create(lang.getPresetGuide("group-usage")));
             return true;
         }
         try {
-            boolean enabled = presets.changeGroup(args[0], trigger, args[2], args[3]);
+            boolean enabled = state.presets().changeGroup(args[0], trigger, args[2], args[3]);
             sender.sendMessage(Component.text(args[0] + " / " + trigger.key() + " / " + args[2] + " » ")
                     .append(MessageUtil.create(lang.getGroupStatus(enabled))));
         } catch (IllegalArgumentException e) {
