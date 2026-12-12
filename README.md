@@ -12,7 +12,15 @@
 - Customizable
 - Multi language support
 
+### Portal presets
+
+Configure Nether, End and region presets in `plugins/truePortals/portal/`. The [region example](src/main/resources/portal/region.yml.example) shows how to outline a portal with particles using `on-tick` and `tick-interval`. Use `/tportals info` to see active groups and timer intervals.
+
 [Discord](https://discord.gg/ZEkU4R9ZYY) | [Wiki](https://github.com/TRUEC0DER/truePortals/wiki)
+
+## Development
+
+Set plugin metadata, Java and Paper versions, and Modrinth options in `plugin.json`. Run `./gradlew build` to build the deployable JAR in `build/libs/` or `./gradlew runServer` to start the local Paper server. To use enhanced hot swap, enable `java.allow_enhanced_hotswap` and install a matching JetBrains Runtime.
 
 ## Plugin demonstration
 
