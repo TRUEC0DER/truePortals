@@ -1,14 +1,11 @@
 package me.truec0der.trueportals.command.subcommand;
 
-import lombok.RequiredArgsConstructor;
-import me.truec0der.trueportals.command.ICommand;
+import me.truec0der.trueportals.command.SubCommand;
 import me.truec0der.trueportals.config.PortalPresets;
-import me.truec0der.trueportals.config.PortalPresets.Group;
-import me.truec0der.trueportals.config.PortalPresets.Preset;
-import me.truec0der.trueportals.config.PortalPresets.Trigger;
 import me.truec0der.trueportals.config.configs.LangConfig;
+import me.truec0der.trueportals.config.PortalPresets.Trigger;
+import me.truec0der.trueportals.config.PortalPresets.Preset;
 import me.truec0der.trueportals.util.MessageUtil;
-import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 
@@ -17,33 +14,16 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-@RequiredArgsConstructor
-public class CommandGroup implements ICommand {
-    private final PortalPresets presets;
-    private final LangConfig lang;
+public record GroupCommand(PortalPresets presets, LangConfig lang) implements SubCommand {
+    private static final List<String> OPERATIONS = List.of("enable", "disable", "toggle");
 
     @Override
-    public String getName() {
+    public String name() {
         return "group";
     }
 
     @Override
-    public String getRegex() {
-        return "(?i)\\S+\\s+(?:on-enter|on-activate)\\s+\\S+\\s+(?:enable|disable|toggle)";
-    }
-
-    @Override
-    public String getUsage() {
-        return lang.getPresetGuide("group-usage");
-    }
-
-    @Override
-    public String getPermission() {
-        return "trueportals.commands.group";
-    }
-
-    @Override
-    public List<String> getCompletions(String[] args) {
+    public List<String> completions(String[] args) {
         if (args.length == 1) return presets.getAll().stream().map(Preset::id).toList();
         Preset preset = presets.find(args[0]);
         if (preset == null) return List.of();
@@ -53,11 +33,11 @@ public class CommandGroup implements ICommand {
                     .map(Trigger::key)
                     .toList();
         }
-        if (args.length == 4) return List.of("enable", "disable", "toggle");
+        if (args.length == 4) return OPERATIONS;
         if (args.length != 3) return List.of();
 
         try {
-            List<Group> groups = preset.groups(Trigger.fromKey(args[1].toLowerCase(Locale.ROOT)));
+            var groups = preset.groups(Trigger.fromKey(args[1].toLowerCase(Locale.ROOT)));
             List<String> ids = new ArrayList<>();
             for (int i = 0; i < groups.size(); i++) {
                 String id = groups.get(i).id();
@@ -71,14 +51,19 @@ public class CommandGroup implements ICommand {
     }
 
     @Override
-    public boolean execute(CommandSender sender, Audience audience, String[] args) {
+    public boolean execute(CommandSender sender, String[] args) {
+        Trigger trigger = args.length == 4 ? Arrays.stream(Trigger.values())
+                .filter(value -> value.key().equalsIgnoreCase(args[1])).findFirst().orElse(null) : null;
+        if (trigger == null || !OPERATIONS.contains(args[3].toLowerCase(Locale.ROOT))) {
+            sender.sendMessage(MessageUtil.create(lang.getPresetGuide("group-usage")));
+            return true;
+        }
         try {
-            Trigger trigger = Trigger.fromKey(args[1].toLowerCase(Locale.ROOT));
             boolean enabled = presets.changeGroup(args[0], trigger, args[2], args[3]);
-            audience.sendMessage(Component.text(args[0] + " / " + trigger.key() + " / " + args[2] + " » ")
+            sender.sendMessage(Component.text(args[0] + " / " + trigger.key() + " / " + args[2] + " » ")
                     .append(MessageUtil.create(lang.getGroupStatus(enabled))));
         } catch (IllegalArgumentException e) {
-            audience.sendMessage(Component.text(e.getMessage()));
+            sender.sendMessage(Component.text(e.getMessage()));
         }
         return true;
     }
