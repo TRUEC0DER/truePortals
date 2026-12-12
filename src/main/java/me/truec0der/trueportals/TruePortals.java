@@ -9,8 +9,7 @@ import me.truec0der.trueportals.instruction.InstructionRegistry;
 import me.truec0der.trueportals.portal.PortalService;
 import me.truec0der.trueportals.portal.listener.PortalActivateListener;
 import me.truec0der.trueportals.portal.listener.PortalEnterListener;
-import me.truec0der.trueportals.impl.service.plugin.PluginUpdateServiceImpl;
-import me.truec0der.trueportals.interfaces.service.plugin.PluginUpdateService;
+import me.truec0der.trueportals.update.PluginUpdateService;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
 import org.bukkit.event.HandlerList;
@@ -31,9 +30,7 @@ public final class TruePortals extends JavaPlugin {
 
         MainConfig main = settings.current().main();
         if (main.isUpdateCheck()) {
-            PluginUpdateService updates = new PluginUpdateServiceImpl("https://truec0der.github.io/plugin/truePortals.json",
-                    getDataFolder().getParent(), getFile().getName(), settings.current().lang());
-            updates.handleCheck(getDescription().getVersion(), main.isUpdateAuto());
+            new PluginUpdateService(this, settings).check(getFile().toPath(), main.isUpdateAuto());
         }
         getLogger().info("Plugin enabled!");
     }

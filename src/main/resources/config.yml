@@ -1,7 +1,7 @@
 locale: en # Supports locales: en / ru
 update:
   check: true # Send notifications in console if it detects new version
-  auto: false # Plugin auto-update. Don't enable on Windows servers!
+  auto: false # Download verified updates for the next restart
 works:
   players: true # Is plugin works on players
   entities: true # Is plugin works on other entities
