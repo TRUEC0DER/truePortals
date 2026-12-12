@@ -6,10 +6,9 @@ import me.truec0der.trueportals.config.ReloadService;
 import me.truec0der.trueportals.instruction.InstructionExecutor;
 import me.truec0der.trueportals.instruction.InstructionParser;
 import me.truec0der.trueportals.instruction.InstructionRegistry;
-import me.truec0der.trueportals.impl.service.portal.PortalServiceImpl;
-import me.truec0der.trueportals.interfaces.service.portal.PortalService;
-import me.truec0der.trueportals.listener.PortalActivateListener;
-import me.truec0der.trueportals.listener.PortalEnterListener;
+import me.truec0der.trueportals.portal.PortalService;
+import me.truec0der.trueportals.portal.listener.PortalActivateListener;
+import me.truec0der.trueportals.portal.listener.PortalEnterListener;
 import me.truec0der.trueportals.impl.service.plugin.PluginUpdateServiceImpl;
 import me.truec0der.trueportals.interfaces.service.plugin.PluginUpdateService;
 import org.bstats.bukkit.Metrics;
@@ -25,7 +24,7 @@ public final class TruePortals extends JavaPlugin {
         ReloadService settings = new ReloadService(this, new InstructionParser(instructions));
         settings.reload();
 
-        PortalService portals = new PortalServiceImpl(settings, executor);
+        PortalService portals = new PortalService(settings, executor);
         initCommands(settings);
         initListeners(portals);
         initMetrics(settings);

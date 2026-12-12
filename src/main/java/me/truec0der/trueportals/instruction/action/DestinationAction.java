@@ -27,7 +27,7 @@ public final class DestinationAction extends InstructionAction {
     }
 
     private static void execute(Instruction instruction, InstructionContext context) {
-        Entity entity = context.getEntity();
+        Entity entity = context.entity();
         if (entity == null) return;
         String name = instruction.get("world", String.class);
         World world = name == null ? entity.getWorld() : Bukkit.getWorld(name);

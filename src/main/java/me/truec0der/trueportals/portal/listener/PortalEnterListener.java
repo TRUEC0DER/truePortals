@@ -1,8 +1,8 @@
-package me.truec0der.trueportals.listener;
+package me.truec0der.trueportals.portal.listener;
 
 import lombok.RequiredArgsConstructor;
-import me.truec0der.trueportals.instruction.InstructionContext;
-import me.truec0der.trueportals.interfaces.service.portal.PortalService;
+import me.truec0der.trueportals.portal.PortalService;
+import me.truec0der.trueportals.portal.PortalType;
 import org.bukkit.Location;
 import org.bukkit.World.Environment;
 import org.bukkit.event.EventHandler;
@@ -16,25 +16,27 @@ public class PortalEnterListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     private void onPlayerPortal(PlayerPortalEvent event) {
-        Environment type = switch (event.getCause()) {
-            case NETHER_PORTAL -> Environment.NETHER;
-            case END_PORTAL -> Environment.THE_END;
+        PortalType type = switch (event.getCause()) {
+            case NETHER_PORTAL -> PortalType.NETHER;
+            case END_PORTAL -> PortalType.THE_END;
             default -> portalType(environment(event.getFrom()), environment(event.getTo()));
         };
-        if (type != null) portalService.enter(type, new InstructionContext(event.getPlayer(), () -> event.setCancelled(true)));
+        if (type != null) portalService.enter(type, event.getPlayer(), () -> event.setCancelled(true));
     }
 
     @EventHandler(ignoreCancelled = true)
     private void onEntityPortal(EntityPortalEvent event) {
         Environment from = environment(event.getFrom());
         Environment to = environment(event.getTo());
-        Environment type = portalType(from, to);
-        if (type != null) portalService.enter(type, new InstructionContext(event.getEntity(), () -> event.setCancelled(true)));
+        PortalType type = portalType(from, to);
+        if (type != null) portalService.enter(type, event.getEntity(), () -> event.setCancelled(true));
     }
 
-    private static Environment portalType(Environment from, Environment to) {
-        if (to == Environment.THE_END || to == Environment.NETHER) return to;
-        if (from == Environment.THE_END || from == Environment.NETHER) return from;
+    private static PortalType portalType(Environment from, Environment to) {
+        if (to == Environment.THE_END) return PortalType.THE_END;
+        if (to == Environment.NETHER) return PortalType.NETHER;
+        if (from == Environment.THE_END) return PortalType.THE_END;
+        if (from == Environment.NETHER) return PortalType.NETHER;
         return null;
     }
 

@@ -1,10 +1,9 @@
-package me.truec0der.trueportals.listener;
+package me.truec0der.trueportals.portal.listener;
 
 import lombok.RequiredArgsConstructor;
-import me.truec0der.trueportals.instruction.InstructionContext;
-import me.truec0der.trueportals.interfaces.service.portal.PortalService;
+import me.truec0der.trueportals.portal.PortalService;
+import me.truec0der.trueportals.portal.PortalType;
 import org.bukkit.Material;
-import org.bukkit.World.Environment;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.EndPortalFrame;
 import org.bukkit.event.EventHandler;
@@ -24,12 +23,12 @@ public class PortalActivateListener implements Listener {
                 event.getItem().getType() != Material.ENDER_EYE || block == null ||
                 !(block.getBlockData() instanceof EndPortalFrame frame) || frame.hasEye()) return;
 
-        portalService.activate(Environment.THE_END, new InstructionContext(event.getPlayer(), () -> event.setCancelled(true)));
+        portalService.activate(PortalType.THE_END, event.getPlayer(), () -> event.setCancelled(true));
     }
 
     @EventHandler(ignoreCancelled = true)
     private void onActivateNetherPortal(PortalCreateEvent event) {
         if (event.getReason() != PortalCreateEvent.CreateReason.FIRE) return;
-        portalService.activate(Environment.NETHER, new InstructionContext(event.getEntity(), () -> event.setCancelled(true)));
+        portalService.activate(PortalType.NETHER, event.getEntity(), () -> event.setCancelled(true));
     }
 }
