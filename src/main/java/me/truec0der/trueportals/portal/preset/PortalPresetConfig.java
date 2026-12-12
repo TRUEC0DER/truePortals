@@ -109,7 +109,9 @@ public final class PortalPresetConfig extends ConfigHolder {
         for (int i = 0; i < lines.size(); i++) {
             try {
                 if (!(lines.get(i) instanceof String line)) throw new IllegalArgumentException("Expected an instruction string");
-                instructions.add(parser.parseOrThrow(line));
+                Instruction instruction = parser.parseOrThrow(line);
+                instruction.getAction().validate(instruction, type);
+                instructions.add(instruction);
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(at + ".run[" + i + "]: " + e.getMessage(), e);
             }

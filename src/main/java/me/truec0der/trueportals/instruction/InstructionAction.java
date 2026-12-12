@@ -2,6 +2,7 @@ package me.truec0der.trueportals.instruction;
 
 import lombok.Getter;
 import me.truec0der.trueportals.instruction.argument.InstructionArgument;
+import me.truec0der.trueportals.portal.PortalType;
 
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,8 @@ public class InstructionAction {
     public InstructionArgument getArgument(String key) {
         return arguments.get(key);
     }
+
+    public void validate(Instruction instruction, PortalType type) {}
 
     public boolean hasBehaviour(InstructionBehaviour behaviour) {
         return behaviours.contains(behaviour);

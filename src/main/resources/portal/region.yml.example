@@ -1,0 +1,23 @@
+# Copy this file and rename it to <portal-name>.yml
+# Set the world and coordinates, then run /tportals reload.
+
+type: REGION
+region:
+  world: world
+  min: [10, 64, 10]
+  max: [11, 66, 10]
+
+tick-interval: 10 # Server ticks between runs. Default 20. Set to 0 to disable on-tick.
+actions:
+  on-tick: # Runs once per preset, even when nobody is inside.
+    - id: outline
+      enabled: true
+      run:
+        - 'particle type:END_ROD count:36'
+        # For a fixed point on any portal type, specify all four arguments.
+        # - 'particle type:FLAME world:world x:11 y:67 z:10.5'
+
+  on-enter:
+    - id: welcome
+      run:
+        - 'message text:"<light_purple>Welcome to %portal_id%!"'

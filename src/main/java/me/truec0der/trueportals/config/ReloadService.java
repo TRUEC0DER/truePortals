@@ -37,6 +37,7 @@ public final class ReloadService {
         if (Files.notExists(directory)) {
             plugin.saveResource("portal/nether.yml", false);
             plugin.saveResource("portal/end.yml", false);
+            plugin.saveResource("portal/region.yml.example", false);
         }
 
         PortalPresetRegistry presets = new PortalPresetRegistry(directory, parser);

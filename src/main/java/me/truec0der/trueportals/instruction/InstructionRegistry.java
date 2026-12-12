@@ -4,6 +4,7 @@ import me.truec0der.trueportals.instruction.InstructionAction.Bypass;
 import me.truec0der.trueportals.instruction.action.CommandAction;
 import me.truec0der.trueportals.instruction.action.DestinationAction;
 import me.truec0der.trueportals.instruction.action.MessageAction;
+import me.truec0der.trueportals.instruction.action.ParticleAction;
 import me.truec0der.trueportals.instruction.action.TitleAction;
 
 import java.util.HashMap;
@@ -23,6 +24,7 @@ public final class InstructionRegistry {
         register(new CommandAction());
         register(new DestinationAction());
         register(new MessageAction());
+        register(new ParticleAction());
         register(new TitleAction());
     }
 
