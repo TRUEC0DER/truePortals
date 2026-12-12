@@ -49,7 +49,7 @@ public record GroupCommand(ReloadService settings) implements SubCommand {
             return true;
         }
         try {
-            boolean enabled = state.presets().changeGroup(args[0], trigger, args[2], args[3]);
+            boolean enabled = settings.changeGroup(args[0], trigger, args[2], args[3]);
             sender.sendMessage(Component.text(args[0] + " / " + trigger.key() + " / " + args[2] + " » ")
                     .append(MessageUtil.create(lang.getGroupStatus(enabled))));
         } catch (IllegalArgumentException e) {

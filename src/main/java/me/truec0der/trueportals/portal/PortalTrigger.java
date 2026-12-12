@@ -2,7 +2,8 @@ package me.truec0der.trueportals.portal;
 
 public enum PortalTrigger {
     ACTIVATE("on-activate"),
-    ENTER("on-enter");
+    ENTER("on-enter"),
+    TICK("on-tick");
 
     private final String key;
 

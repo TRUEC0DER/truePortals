@@ -39,7 +39,11 @@ public record InfoCommand(ReloadService settings) implements SubCommand {
             for (PortalTrigger trigger : PortalTrigger.values()) {
                 if (!preset.type().supports(trigger)) continue;
                 List<PortalPresetGroup> groups = preset.groups(trigger);
-                Component triggerLabel = MessageUtil.create(lang.getPresetInfo("triggers." + trigger.key()));
+                if (trigger == PortalTrigger.TICK && groups.isEmpty()) continue;
+                String labelKey = trigger == PortalTrigger.TICK && preset.tickInterval() == 0
+                        ? "on-tick-disabled" : trigger.key();
+                Component triggerLabel = MessageUtil.create(lang.getPresetInfo("triggers." + labelKey),
+                        Map.of("interval", preset.tickInterval()));
                 Component triggerId = Component.text(trigger.key());
                 if (groups.isEmpty()) {
                     sender.sendMessage(format("trigger-empty", Map.of(

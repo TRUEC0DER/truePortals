@@ -51,6 +51,9 @@ public final class PortalPresetConfig extends ConfigHolder {
 
     private PortalPreset parse() {
         PortalRegion region = type == PortalType.REGION ? parseRegion() : null;
+        if (!(config.get("tick-interval", 20) instanceof Integer interval) || interval < 0) {
+            throw new IllegalArgumentException("tick-interval must be a positive integer in server ticks or 0 to disable ticking");
+        }
         var actions = config.getConfigurationSection("actions");
         if (actions == null) throw new IllegalArgumentException("Missing actions section");
 
@@ -64,7 +67,7 @@ public final class PortalPresetConfig extends ConfigHolder {
             }
             groupsByTrigger.put(trigger, parseGroups(trigger, groups));
         }
-        return new PortalPreset(id, type, region, groupsByTrigger);
+        return new PortalPreset(id, type, region, interval, groupsByTrigger);
     }
 
     private PortalRegion parseRegion() {

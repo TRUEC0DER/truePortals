@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public record PortalPreset(String id, PortalType type, PortalRegion region,
+public record PortalPreset(String id, PortalType type, PortalRegion region, int tickInterval,
                            Map<PortalTrigger, List<PortalPresetGroup>> groups) {
     private static final Pattern GROUP_NUMBER = Pattern.compile("#[1-9][0-9]*");
 

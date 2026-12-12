@@ -7,6 +7,7 @@ import me.truec0der.trueportals.instruction.InstructionExecutor;
 import me.truec0der.trueportals.instruction.InstructionParser;
 import me.truec0der.trueportals.instruction.InstructionRegistry;
 import me.truec0der.trueportals.portal.PortalService;
+import me.truec0der.trueportals.portal.PortalTicker;
 import me.truec0der.trueportals.portal.listener.PortalActivateListener;
 import me.truec0der.trueportals.portal.listener.PortalEnterListener;
 import me.truec0der.trueportals.portal.region.RegionListener;
@@ -21,7 +22,8 @@ public final class TruePortals extends JavaPlugin {
     public void onEnable() {
         InstructionRegistry instructions = new InstructionRegistry();
         InstructionExecutor executor = new InstructionExecutor();
-        ReloadService settings = new ReloadService(this, new InstructionParser(instructions));
+        PortalTicker ticker = new PortalTicker(this, executor);
+        ReloadService settings = new ReloadService(this, new InstructionParser(instructions), ticker);
         settings.reload();
 
         PortalService portals = new PortalService(settings, executor);

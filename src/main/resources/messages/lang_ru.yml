@@ -48,7 +48,8 @@ preset-guide:
     <#A55AE3>| » Пример переключения
     <#A55AE3>| <white>/tportals group nether on-enter #1 toggle
     <#A55AE3>| <white>nether<#A55AE3> — пресет, <white>on-enter<#A55AE3> — вход
-    <#A55AE3>| <white>on-activate<#A55AE3> — активация, <white>#1<#A55AE3> — группа из /tportals info
+    <#A55AE3>| <white>on-activate<#A55AE3> — активация, <white>on-tick<#A55AE3> — таймер
+    <#A55AE3>| <white>#1<#A55AE3> — группа из /tportals info
     <#A55AE3>| <white>enable<#A55AE3> — вкл, <white>disable<#A55AE3> — выкл, <white>toggle<#A55AE3> — переключить
 preset-info:
   empty: '<#A55AE3>| %no-presets%'
@@ -66,5 +67,7 @@ preset-info:
   triggers:
     on-enter: <#9BC8AD>Вход (on-enter)
     on-activate: <#D9BF86>Активация (on-activate)
+    on-tick: <#A9BFE8>Таймер (on-tick) » интервал %interval% т.
+    on-tick-disabled: <#A9BFE8>Таймер (on-tick) » <red>выключен
 reload:
   info: <#A55AE3>| <green>Плагин перезагружен! # Сообщение при перезагрузке плагина

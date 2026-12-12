@@ -48,7 +48,8 @@ preset-guide:
     <#A55AE3>| » Toggle example
     <#A55AE3>| <white>/tportals group nether on-enter #1 toggle
     <#A55AE3>| <white>nether<#A55AE3> — preset, <white>on-enter<#A55AE3> — entry
-    <#A55AE3>| <white>on-activate<#A55AE3> — activation, <white>#1<#A55AE3> — group from /tportals info
+    <#A55AE3>| <white>on-activate<#A55AE3> — activation, <white>on-tick<#A55AE3> — timer
+    <#A55AE3>| <white>#1<#A55AE3> — group from /tportals info
     <#A55AE3>| <white>enable<#A55AE3> — on, <white>disable<#A55AE3> — off, <white>toggle<#A55AE3> — switch
 preset-info:
   empty: '<#A55AE3>| %no-presets%'
@@ -66,5 +67,7 @@ preset-info:
   triggers:
     on-enter: <#9BC8AD>Entry (on-enter)
     on-activate: <#D9BF86>Activation (on-activate)
+    on-tick: <#A9BFE8>Timer (on-tick) » interval %interval% ticks
+    on-tick-disabled: <#A9BFE8>Timer (on-tick) » <red>disabled
 reload:
   info: <#A55AE3>| <green>Plugin reloaded! # Plugin reload message
