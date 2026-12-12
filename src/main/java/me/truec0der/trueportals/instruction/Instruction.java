@@ -1,26 +1,25 @@
 package me.truec0der.trueportals.instruction;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.util.Map;
 import java.util.Optional;
 
-@AllArgsConstructor
 @Getter
-public class Instruction {
-    private InstructionAction action;
-    private Map<String, Object> parsedArguments;
+public final class Instruction {
+    private final InstructionAction action;
+    private final Map<String, Object> parsedArguments;
+
+    public Instruction(InstructionAction action, Map<String, Object> parsedArguments) {
+        this.action = action;
+        this.parsedArguments = Map.copyOf(parsedArguments);
+    }
 
     public <T> T get(String key, Class<T> type) {
-        Object value = parsedArguments.get(key);
-        if (value == null) return null;
-        return type.cast(value);
+        return type.cast(parsedArguments.get(key));
     }
 
     public <T> Optional<T> getOptional(String key, Class<T> type) {
-        Object value = parsedArguments.get(key);
-        if (value == null) return Optional.empty();
-        return Optional.of(type.cast(value));
+        return Optional.ofNullable(get(key, type));
     }
 }

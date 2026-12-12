@@ -1,4 +1,4 @@
-package me.truec0der.trueportals.instruction;
+package me.truec0der.trueportals.instruction.argument;
 
 public enum InstructionArgumentType {
     STRING,
@@ -7,7 +7,7 @@ public enum InstructionArgumentType {
     FLOAT,
     COMMAND_SENDER;
 
-    Object parse(String value) {
+    public Object parse(String value) {
         return switch (this) {
             case STRING -> value;
             case COMMAND_SENDER -> {

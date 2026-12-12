@@ -1,4 +1,4 @@
-package me.truec0der.trueportals.instruction;
+package me.truec0der.trueportals.instruction.argument;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,10 +9,6 @@ public class InstructionArgument {
     private final String key;
     private final InstructionArgumentType type;
     private final boolean required;
-
-    public InstructionArgument(String key, InstructionArgumentType type) {
-        this(key, type, true);
-    }
 
     public static InstructionArgument required(String key, InstructionArgumentType type) {
         return new InstructionArgument(key, type, true);
