@@ -33,6 +33,8 @@ public final class ReloadService {
     public void reload() {
         MainConfig main = new MainConfig(plugin);
         LangConfig lang = new LangConfig(plugin, main.getLocale());
+        if (current == null) new LegacyConfigMigration(plugin, parser, main, lang).migrate();
+
         Path directory = plugin.getDataFolder().toPath().resolve("portal");
         if (Files.notExists(directory)) {
             plugin.saveResource("portal/nether.yml", false);

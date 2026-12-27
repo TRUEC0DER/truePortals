@@ -85,6 +85,7 @@ public abstract class ConfigHolder {
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
             }
+            defaultsAdded = false;
         } finally {
             Files.deleteIfExists(temporary);
         }
