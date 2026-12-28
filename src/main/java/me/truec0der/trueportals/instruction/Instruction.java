@@ -1,12 +1,13 @@
 package me.truec0der.trueportals.instruction;
 
 import lombok.Getter;
+import me.truec0der.trueportals.instruction.argument.InstructionArgument;
 
 import java.util.Map;
 import java.util.Optional;
 
-@Getter
 public final class Instruction {
+    @Getter
     private final InstructionAction action;
     private final Map<String, Object> parsedArguments;
 
@@ -15,11 +16,11 @@ public final class Instruction {
         this.parsedArguments = Map.copyOf(parsedArguments);
     }
 
-    public <T> T get(String key, Class<T> type) {
-        return type.cast(parsedArguments.get(key));
+    public <T> T get(InstructionArgument<T> argument) {
+        return argument.type().cast(parsedArguments.get(argument.key()));
     }
 
-    public <T> Optional<T> getOptional(String key, Class<T> type) {
-        return Optional.ofNullable(get(key, type));
+    public <T> Optional<T> getOptional(InstructionArgument<T> argument) {
+        return Optional.ofNullable(get(argument));
     }
 }

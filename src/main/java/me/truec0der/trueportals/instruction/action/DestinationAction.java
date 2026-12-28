@@ -5,7 +5,6 @@ import me.truec0der.trueportals.instruction.InstructionAction;
 import me.truec0der.trueportals.instruction.InstructionBehaviour;
 import me.truec0der.trueportals.instruction.InstructionContext;
 import me.truec0der.trueportals.instruction.argument.InstructionArgument;
-import me.truec0der.trueportals.instruction.argument.InstructionArgumentType;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -14,33 +13,38 @@ import org.bukkit.entity.Entity;
 import java.util.List;
 import java.util.Set;
 
+import static me.truec0der.trueportals.instruction.argument.InstructionArgumentType.DOUBLE;
+import static me.truec0der.trueportals.instruction.argument.InstructionArgumentType.FLOAT;
+import static me.truec0der.trueportals.instruction.argument.InstructionArgumentType.STRING;
+
 public final class DestinationAction extends InstructionAction {
+    private static final InstructionArgument<Double> X = DOUBLE.required("x");
+    private static final InstructionArgument<Double> Y = DOUBLE.required("y");
+    private static final InstructionArgument<Double> Z = DOUBLE.required("z");
+    private static final InstructionArgument<String> WORLD = STRING.optional("world");
+    private static final InstructionArgument<Float> YAW = FLOAT.optional("yaw");
+    private static final InstructionArgument<Float> PITCH = FLOAT.optional("pitch");
+
     public DestinationAction() {
-        super("destination", List.of(
-                InstructionArgument.required("x", InstructionArgumentType.DOUBLE),
-                InstructionArgument.required("y", InstructionArgumentType.DOUBLE),
-                InstructionArgument.required("z", InstructionArgumentType.DOUBLE),
-                InstructionArgument.optional("world", InstructionArgumentType.STRING),
-                InstructionArgument.optional("yaw", InstructionArgumentType.FLOAT),
-                InstructionArgument.optional("pitch", InstructionArgumentType.FLOAT)
-        ), Set.of(InstructionBehaviour.CANCEL_EVENT), Bypass.DESTINATION, DestinationAction::execute);
+        super("destination", List.of(X, Y, Z, WORLD, YAW, PITCH),
+                Set.of(InstructionBehaviour.CANCEL_EVENT), Bypass.DESTINATION, DestinationAction::execute);
     }
 
     private static void execute(Instruction instruction, InstructionContext context) {
         Entity entity = context.entity();
         if (entity == null) return;
-        String name = instruction.get("world", String.class);
+        String name = instruction.get(WORLD);
         World world = name == null ? entity.getWorld() : Bukkit.getWorld(name);
         if (world == null) return;
         Location current = entity.getLocation();
         entity.teleport(
                 new Location(
                         world,
-                        instruction.get("x", Double.class),
-                        instruction.get("y", Double.class),
-                        instruction.get("z", Double.class),
-                        instruction.getOptional("yaw", Float.class).orElse(current.getYaw()),
-                        instruction.getOptional("pitch", Float.class).orElse(current.getPitch())
+                        instruction.get(X),
+                        instruction.get(Y),
+                        instruction.get(Z),
+                        instruction.getOptional(YAW).orElse(current.getYaw()),
+                        instruction.getOptional(PITCH).orElse(current.getPitch())
                 )
         );
     }

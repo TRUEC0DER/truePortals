@@ -3,6 +3,7 @@ package me.truec0der.trueportals.instruction;
 import lombok.RequiredArgsConstructor;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -68,11 +69,10 @@ public class InstructionParser {
             String value = readValue(matcher, line, key);
 
             try {
-                values.put(key, argument.getType().parse(value));
+                values.put(key, argument.parse(value));
             } catch (NumberFormatException e) {
-                throw error(matcher.end(),
-                        "Invalid " + argument.getType()
-                                + " value for argument '" + key + "': " + value);
+                String type = argument.type().getSimpleName().toUpperCase(Locale.ROOT);
+                throw error(matcher.end(), "Invalid " + type + " value for argument '" + key + "': " + value);
             } catch (IllegalArgumentException e) {
                 throw error(position, "Invalid value for argument '" + key + "': " + e.getMessage());
             }
@@ -81,9 +81,9 @@ public class InstructionParser {
         }
 
         for (var argument : action.getRequiredArguments()) {
-            if (!values.containsKey(argument.getKey())) {
+            if (!values.containsKey(argument.key())) {
                 throw error(line.length(),
-                        "Missing required argument '" + argument.getKey() + "'");
+                        "Missing required argument '" + argument.key() + "'");
             }
         }
 

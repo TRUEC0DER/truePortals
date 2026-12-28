@@ -13,48 +13,67 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 
 import java.util.List;
+import java.util.Locale;
+
+import static me.truec0der.trueportals.instruction.argument.InstructionArgumentType.DOUBLE;
+import static me.truec0der.trueportals.instruction.argument.InstructionArgumentType.INTEGER;
+import static me.truec0der.trueportals.instruction.argument.InstructionArgumentType.STRING;
 
 public final class ParticleAction extends InstructionAction {
+    private static final InstructionArgument<Particle> TYPE =
+            new InstructionArgumentType<>(Particle.class, ParticleAction::parseParticle).required("type");
+    private static final InstructionArgument<Integer> COUNT = INTEGER.optional("count");
+    private static final InstructionArgument<String> WORLD = STRING.optional("world");
+    private static final InstructionArgument<Double> X = DOUBLE.optional("x");
+    private static final InstructionArgument<Double> Y = DOUBLE.optional("y");
+    private static final InstructionArgument<Double> Z = DOUBLE.optional("z");
+
     public ParticleAction() {
-        super("particle", List.of(
-                InstructionArgument.required("type", InstructionArgumentType.PARTICLE),
-                InstructionArgument.optional("count", InstructionArgumentType.INTEGER),
-                InstructionArgument.optional("world", InstructionArgumentType.STRING),
-                InstructionArgument.optional("x", InstructionArgumentType.DOUBLE),
-                InstructionArgument.optional("y", InstructionArgumentType.DOUBLE),
-                InstructionArgument.optional("z", InstructionArgumentType.DOUBLE)
-        ), ParticleAction::execute);
+        super("particle", List.of(TYPE, COUNT, WORLD, X, Y, Z), ParticleAction::execute);
+    }
+
+    private static Particle parseParticle(String value) {
+        Particle particle;
+        try {
+            particle = Particle.valueOf(value.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("unknown particle '" + value + "'");
+        }
+        if (particle.getDataType() != Void.class) {
+            throw new IllegalArgumentException(particle + " requires extra particle data");
+        }
+        return particle;
     }
 
     @Override
     public void validate(Instruction instruction, PortalType type) {
-        Integer count = instruction.get("count", Integer.class);
+        Integer count = instruction.get(COUNT);
         if (count != null && (count < 1 || count > 256)) {
             throw new IllegalArgumentException("particle count must be between 1 and 256");
         }
 
-        String world = instruction.get("world", String.class);
-        var args = instruction.getParsedArguments().keySet();
-        var coordinates = List.of("x", "y", "z");
-        if (type == PortalType.REGION && world == null && coordinates.stream().noneMatch(args::contains)) return;
-        if (world == null || world.isBlank() || !args.containsAll(coordinates)) {
+        String world = instruction.get(WORLD);
+        Double x = instruction.get(X);
+        Double y = instruction.get(Y);
+        Double z = instruction.get(Z);
+        if (type == PortalType.REGION && world == null && x == null && y == null && z == null) return;
+        if (world == null || world.isBlank() || x == null || y == null || z == null) {
             throw new IllegalArgumentException("A particle point requires world, x, y and z");
         }
     }
 
     private static void execute(Instruction instruction, InstructionContext context) {
-        String name = instruction.get("world", String.class);
+        String name = instruction.get(WORLD);
         PortalRegion region = context.preset().region();
         World world = Bukkit.getWorld(name == null ? region.world() : name);
         if (world == null || world.getPlayerCount() == 0) return;
 
-        Particle particle = instruction.get("type", Particle.class);
-        int count = instruction.getOptional("count", Integer.class).orElse(name == null ? 24 : 1);
+        Particle particle = instruction.get(TYPE);
+        int count = instruction.getOptional(COUNT).orElse(name == null ? 24 : 1);
         if (name == null) {
             outline(world, region, particle, count);
         } else {
-            spawn(world, particle, count, instruction.get("x", Double.class),
-                    instruction.get("y", Double.class), instruction.get("z", Double.class));
+            spawn(world, particle, count, instruction.get(X), instruction.get(Y), instruction.get(Z));
         }
     }
 
