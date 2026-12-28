@@ -1,0 +1,111 @@
+import xyz.jpenilla.runtask.task.AbstractRun
+
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'xyz.jpenilla.run-paper' version '3.0.2'
+    id "com.modrinth.minotaur" version '2.+'
+}
+
+def readPluginProperty = rootProject.readPluginProperty
+String pluginName = rootProject.pluginName
+String pluginVersion = project.version
+String pluginApiVersion = readPluginProperty("plugin.api_version", "1.18") as String
+
+repositories {
+    maven {
+        url = "https://repo.extendedclip.com/releases/"
+        content { includeGroup("me.clip") }
+    }
+}
+
+String paperServerVersion = readPluginProperty("paper.server_version", "1.18.2")
+
+dependencies {
+    implementation project(':api')
+    compileOnly("me.clip:placeholderapi:2.12.3") { transitive = false }
+    implementation("org.bstats:bstats-bukkit:3.0.2")
+}
+
+boolean hasEnhancedHotswap = readPluginProperty("java.allow_enhanced_hotswap", false)
+int paperJavaVersion = readPluginProperty("paper.java_version", 17) as Integer
+
+if (hasEnhancedHotswap) {
+    tasks.withType(AbstractRun.class).configureEach {
+        javaLauncher = javaToolchains.launcherFor {
+            vendor = JvmVendorSpec.JETBRAINS
+            languageVersion = JavaLanguageVersion.of(paperJavaVersion)
+        }
+        jvmArgs("-XX:+AllowEnhancedClassRedefinition")
+    }
+}
+
+tasks.withType(Jar).configureEach {
+    destinationDirectory.set(rootProject.layout.buildDirectory.dir("libs"))
+    archiveBaseName.set(pluginName)
+}
+
+tasks {
+    runServer {
+        minecraftVersion(paperServerVersion)
+        runDirectory(rootProject.file("run"))
+    }
+
+    jar {
+        archiveClassifier.set("plain")
+    }
+
+    shadowJar {
+        archiveClassifier.set("")
+        minimize {
+            exclude(project(':api'))
+        }
+        relocate "org.bstats", "bstats.trueportals"
+    }
+
+    assemble {
+        dependsOn shadowJar
+    }
+}
+
+String modrinthProjectId = readPluginProperty("modrinth.project_id", "trueportals")
+String modrinthVersionNumber = readPluginProperty("modrinth.version_number", pluginVersion)
+String modrinthVersionType = readPluginProperty("modrinth.version_type", "release")
+String modrinthUploadFile = readPluginProperty("modrinth.upload_file", "shadowJar")
+List<String> modrinthGameVersions = readPluginProperty("modrinth.game_versions", ["1.18.2"]) as List<String>
+List<String> modrinthLoaders = readPluginProperty("modrinth.loaders", ["paper"]) as List<String>
+Map<String, List<Map<String, String>>> modrinthDependencies = readPluginProperty("modrinth.dependencies", [:]) as Map<String, List<Map<String, String>>>
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = modrinthProjectId
+    versionNumber = modrinthVersionNumber
+    versionType = modrinthVersionType
+    uploadFile = modrinthUploadFile
+    gameVersions = modrinthGameVersions
+    loaders = modrinthLoaders
+
+    addModrinthDependencies(modrinthDependencies, "optional", optional)
+    addModrinthDependencies(modrinthDependencies, "required", required)
+    addModrinthDependencies(modrinthDependencies, "incompatible", incompatible)
+    addModrinthDependencies(modrinthDependencies, "embedded", embedded)
+}
+
+processResources {
+    def props = [pluginName: pluginName, pluginVersion: pluginVersion, pluginApiVersion: pluginApiVersion]
+    inputs.properties props
+    filteringCharset 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand props
+    }
+}
+
+static def addModrinthDependencies(dependencies, category, handler) {
+    dependencies[category]?.each { dep ->
+        if (dep["type"] == "version") {
+            handler.version dep["name"], dep["version"]
+        } else if (dep["type"] == "project") {
+            handler.project dep["name"]
+        }
+    }
+}

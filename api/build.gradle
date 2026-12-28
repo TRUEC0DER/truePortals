@@ -1,0 +1,33 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+String apiArtifactId = "${rootProject.pluginName.toLowerCase(Locale.ROOT)}-api"
+
+base {
+    archivesName = apiArtifactId
+}
+
+java {
+    withSourcesJar()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            artifactId = apiArtifactId
+        }
+    }
+
+    repositories {
+        maven {
+            name = 'truec0derMaven'
+            url = providers.gradleProperty('truec0derMavenUrl').orNull ?: rootProject.layout.buildDirectory.dir('maven')
+            if (url.scheme == 'https') {
+                credentials(PasswordCredentials)
+            }
+        }
+    }
+}
