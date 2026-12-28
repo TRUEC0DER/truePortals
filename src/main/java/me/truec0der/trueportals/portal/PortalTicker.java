@@ -2,8 +2,8 @@ package me.truec0der.trueportals.portal;
 
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import me.truec0der.trueportals.instruction.InstructionChain;
 import me.truec0der.trueportals.instruction.InstructionContext;
-import me.truec0der.trueportals.instruction.InstructionExecutor;
 import me.truec0der.trueportals.portal.preset.PortalPreset;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -15,7 +15,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 public final class PortalTicker {
     private final Plugin plugin;
-    private final InstructionExecutor executor;
     private final Map<String, Timer> timers = new HashMap<>();
 
     public void reload(List<PortalPreset> presets) {
@@ -25,10 +24,10 @@ public final class PortalTicker {
     }
 
     public void update(PortalPreset preset) {
-        var chain = preset.instructions(PortalTrigger.TICK, false, false);
+        var instructions = preset.instructions(PortalTrigger.TICK, false, false);
         Timer timer = timers.get(preset.id());
         int interval = preset.tickInterval();
-        boolean disabled = interval == 0 || chain.isEmpty();
+        boolean disabled = interval == 0 || instructions.isEmpty();
         if (timer != null && (disabled || timer.interval != interval)) {
             timer.cancel();
             timers.remove(preset.id());
@@ -36,8 +35,9 @@ public final class PortalTicker {
         }
         if (disabled) return;
 
-        var context = new InstructionContext(null, preset, PortalTrigger.TICK, () -> {});
-        Runnable actions = () -> executor.execute(chain, context, Runnable::run);
+        var chain = InstructionChain.prepare(instructions);
+        var context = new InstructionContext(null, preset, PortalTrigger.TICK);
+        Runnable actions = () -> chain.execute(context);
         if (timer != null) {
             timer.actions = actions;
             return;

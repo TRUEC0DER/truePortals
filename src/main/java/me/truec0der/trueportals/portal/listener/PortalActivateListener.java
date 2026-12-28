@@ -2,6 +2,7 @@ package me.truec0der.trueportals.portal.listener;
 
 import lombok.RequiredArgsConstructor;
 import me.truec0der.trueportals.portal.PortalService;
+import me.truec0der.trueportals.portal.PortalTrigger;
 import me.truec0der.trueportals.portal.PortalType;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -23,12 +24,12 @@ public class PortalActivateListener implements Listener {
                 event.getItem().getType() != Material.ENDER_EYE || block == null ||
                 !(block.getBlockData() instanceof EndPortalFrame frame) || frame.hasEye()) return;
 
-        portalService.activate(PortalType.THE_END, event.getPlayer(), () -> event.setCancelled(true));
+        portalService.handle(PortalType.THE_END, PortalTrigger.ACTIVATE, event.getPlayer(), event);
     }
 
     @EventHandler(ignoreCancelled = true)
     private void onActivateNetherPortal(PortalCreateEvent event) {
         if (event.getReason() != PortalCreateEvent.CreateReason.FIRE) return;
-        portalService.activate(PortalType.NETHER, event.getEntity(), () -> event.setCancelled(true));
+        portalService.handle(PortalType.NETHER, PortalTrigger.ACTIVATE, event.getEntity(), event);
     }
 }

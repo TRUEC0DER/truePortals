@@ -3,7 +3,6 @@ package me.truec0der.trueportals;
 import me.truec0der.trueportals.command.CommandHandler;
 import me.truec0der.trueportals.config.MainConfig;
 import me.truec0der.trueportals.config.ReloadService;
-import me.truec0der.trueportals.instruction.InstructionExecutor;
 import me.truec0der.trueportals.instruction.InstructionParser;
 import me.truec0der.trueportals.instruction.InstructionRegistry;
 import me.truec0der.trueportals.portal.PortalService;
@@ -21,12 +20,11 @@ public final class TruePortals extends JavaPlugin {
     @Override
     public void onEnable() {
         InstructionRegistry instructions = new InstructionRegistry();
-        InstructionExecutor executor = new InstructionExecutor();
-        PortalTicker ticker = new PortalTicker(this, executor);
+        PortalTicker ticker = new PortalTicker(this);
         ReloadService settings = new ReloadService(this, new InstructionParser(instructions), ticker);
         settings.reload();
 
-        PortalService portals = new PortalService(settings, executor);
+        PortalService portals = new PortalService(settings);
         initCommands(settings);
         initListeners(portals, settings);
         initMetrics(settings);

@@ -2,6 +2,8 @@ package me.truec0der.trueportals.portal.region;
 
 import lombok.RequiredArgsConstructor;
 import me.truec0der.trueportals.config.ReloadService;
+import me.truec0der.trueportals.instruction.InstructionChain;
+import me.truec0der.trueportals.instruction.InstructionContext;
 import me.truec0der.trueportals.portal.PortalService;
 import me.truec0der.trueportals.portal.PortalTrigger;
 import me.truec0der.trueportals.portal.preset.PortalPreset;
@@ -48,14 +50,17 @@ public final class RegionListener implements Listener {
         if (regions.isEmpty()) return;
 
         Player player = event.getPlayer();
+        UUID id = player.getUniqueId();
         List<Runnable> pending = new ArrayList<>();
         for (PortalPreset preset : regions) {
             PortalRegion region = preset.region();
             if (!region.contains(to) || region.contains(from)) continue;
-            if (preset.id().equals(executing.get(player.getUniqueId()))) continue;
+            if (preset.id().equals(executing.get(id))) continue;
 
-            portals.execute(preset, PortalTrigger.ENTER, player, () -> event.setCancelled(true),
-                    actions -> pending.add(() -> runActions(player, preset, actions)));
+            var context = new InstructionContext(player, preset, PortalTrigger.ENTER);
+            InstructionChain chain = portals.prepare(context);
+            if (chain.cancelEvent()) event.setCancelled(true);
+            if (!chain.instructions().isEmpty()) pending.add(() -> runActions(id, chain, context));
         }
         if (pending.isEmpty()) return;
 
@@ -72,11 +77,10 @@ public final class RegionListener implements Listener {
                 && from.getBlockY() == to.getBlockY() && from.getBlockZ() == to.getBlockZ();
     }
 
-    private void runActions(Player player, PortalPreset preset, Runnable actions) {
-        UUID id = player.getUniqueId();
-        executing.put(id, preset.id());
+    private void runActions(UUID id, InstructionChain chain, InstructionContext context) {
+        executing.put(id, context.preset().id());
         try {
-            actions.run();
+            chain.execute(context);
         } finally {
             executing.remove(id);
         }

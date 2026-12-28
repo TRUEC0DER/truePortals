@@ -2,6 +2,7 @@ package me.truec0der.trueportals.portal.listener;
 
 import lombok.RequiredArgsConstructor;
 import me.truec0der.trueportals.portal.PortalService;
+import me.truec0der.trueportals.portal.PortalTrigger;
 import me.truec0der.trueportals.portal.PortalType;
 import org.bukkit.Location;
 import org.bukkit.World.Environment;
@@ -21,7 +22,7 @@ public class PortalEnterListener implements Listener {
             case END_PORTAL -> PortalType.THE_END;
             default -> portalType(environment(event.getFrom()), environment(event.getTo()));
         };
-        if (type != null) portalService.enter(type, event.getPlayer(), () -> event.setCancelled(true));
+        if (type != null) portalService.handle(type, PortalTrigger.ENTER, event.getPlayer(), event);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -29,7 +30,7 @@ public class PortalEnterListener implements Listener {
         Environment from = environment(event.getFrom());
         Environment to = environment(event.getTo());
         PortalType type = portalType(from, to);
-        if (type != null) portalService.enter(type, event.getEntity(), () -> event.setCancelled(true));
+        if (type != null) portalService.handle(type, PortalTrigger.ENTER, event.getEntity(), event);
     }
 
     private static PortalType portalType(Environment from, Environment to) {
