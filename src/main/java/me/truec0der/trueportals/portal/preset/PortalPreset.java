@@ -1,7 +1,5 @@
 package me.truec0der.trueportals.portal.preset;
 
-import me.truec0der.trueportals.instruction.Instruction;
-import me.truec0der.trueportals.instruction.InstructionAction.Bypass;
 import me.truec0der.trueportals.portal.PortalTrigger;
 import me.truec0der.trueportals.portal.PortalType;
 import me.truec0der.trueportals.portal.region.PortalRegion;
@@ -22,15 +20,6 @@ public record PortalPreset(String id, PortalType type, PortalRegion region, int 
 
     public List<PortalPresetGroup> groups(PortalTrigger trigger) {
         return groups.getOrDefault(trigger, List.of());
-    }
-
-    public List<Instruction> instructions(PortalTrigger trigger, boolean bypassPortal, boolean bypassDestination) {
-        return groups(trigger).stream()
-                .filter(PortalPresetGroup::enabled)
-                .filter(group -> !bypassPortal || !group.restrictsPortal())
-                .flatMap(group -> group.instructions().stream())
-                .filter(instruction -> !bypassDestination || instruction.getAction().getBypass() != Bypass.DESTINATION)
-                .toList();
     }
 
     public List<String> groupSelectors(PortalTrigger trigger) {

@@ -19,5 +19,6 @@ actions:
 
   on-enter:
     - id: welcome
+      # permission: trueportals.vip
       run:
         - 'message text:"<light_purple>Welcome to %portal_id%!"'

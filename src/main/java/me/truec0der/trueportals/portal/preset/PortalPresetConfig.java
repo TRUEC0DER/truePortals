@@ -98,10 +98,23 @@ public final class PortalPresetConfig extends ConfigHolder {
             if (!(flag instanceof Boolean enabled)) {
                 throw new IllegalArgumentException(at + ".enabled must be true or false");
             }
+            String permission = parsePermission(group, trigger, at);
             if (!(group.get("run") instanceof List<?> lines)) throw new IllegalArgumentException(at + ".run must be a list");
-            parsed.add(new PortalPresetGroup(groupId, enabled, parseInstructions(lines, at)));
+            parsed.add(new PortalPresetGroup(groupId, enabled, permission, parseInstructions(lines, at)));
         }
         return List.copyOf(parsed);
+    }
+
+    private String parsePermission(Map<?, ?> group, PortalTrigger trigger, String at) {
+        if (!group.containsKey("permission")) return null;
+        if (trigger == PortalTrigger.TICK) {
+            throw new IllegalArgumentException(at + ".permission cannot be used on a timer without a player");
+        }
+        if (!(group.get("permission") instanceof String permission) || permission.isEmpty()
+                || permission.chars().anyMatch(Character::isWhitespace)) {
+            throw new IllegalArgumentException(at + ".permission must be a non-empty permission name without spaces");
+        }
+        return permission;
     }
 
     private List<Instruction> parseInstructions(List<?> lines, String at) {

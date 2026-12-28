@@ -5,7 +5,7 @@ import me.truec0der.trueportals.instruction.InstructionAction.Bypass;
 
 import java.util.List;
 
-public record PortalPresetGroup(String id, boolean enabled, List<Instruction> instructions) {
+public record PortalPresetGroup(String id, boolean enabled, String permission, List<Instruction> instructions) {
     public PortalPresetGroup {
         instructions = List.copyOf(instructions);
     }

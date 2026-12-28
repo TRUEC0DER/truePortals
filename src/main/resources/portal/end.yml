@@ -1,5 +1,5 @@
 # Set enabled to true for the groups you want, then run /trueportals reload.
-# An applied cancel stops the chain before redirect.
+# cancel-and-stop blocks entry and skips the redirect group.
 # Choose a loaded world and safe coordinates before enabling redirect.
 type: END
 
@@ -9,14 +9,14 @@ actions:
       enabled: false
       run:
         - 'title subtitle:"<red>You cannot place an Eye of Ender here"'
-        - 'cancel'
+        - 'cancel-and-stop'
 
   on-enter:
     - id: deny-entry
       enabled: false
       run:
         - 'title title:"<red>End portal closed" subtitle:"<gray>Passage is disabled"'
-        - 'cancel'
+        - 'cancel-and-stop'
 
     - id: redirect
       enabled: false

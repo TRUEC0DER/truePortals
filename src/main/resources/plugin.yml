@@ -26,19 +26,22 @@ permissions:
     description: Allows player to change preset group states
     default: op
   trueportals.except.portal:
-    description: Gives the player the permission to ignore portal restrictions
+    description: Allows players to bypass portal entry restrictions
     default: op
   trueportals.except.destination:
     description: Allows player to ignore changed portal destination
     default: op
   trueportals.*:
-    trueportals.commands.*: true
-    trueportals.except.*: true
+    children:
+      trueportals.commands.*: true
+      trueportals.except.*: true
   trueportals.commands.*:
-    trueportals.commands.help: true
-    trueportals.commands.reload: true
-    trueportals.commands.info: true
-    trueportals.commands.group: true
+    children:
+      trueportals.commands.help: true
+      trueportals.commands.reload: true
+      trueportals.commands.info: true
+      trueportals.commands.group: true
   trueportals.except.*:
-    trueportals.except.portal: true
-    trueportals.except.destination: true
+    children:
+      trueportals.except.portal: true
+      trueportals.except.destination: true

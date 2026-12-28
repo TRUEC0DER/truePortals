@@ -138,14 +138,14 @@ final class LegacyConfigMigration {
         String subtitle = messages.getString("status.can-not-use." + id + ".subtitle", "");
         List<String> activate = new ArrayList<>();
         if (!message.isEmpty()) activate.add("message text:" + quote(message));
-        activate.add("cancel");
+        activate.add("cancel-and-stop");
 
         List<String> enter = new ArrayList<>();
         if (!title.isEmpty() || !subtitle.isEmpty()) {
             enter.add("title" + (title.isEmpty() ? "" : " title:" + quote(title))
                     + (subtitle.isEmpty() ? "" : " subtitle:" + quote(subtitle)));
         }
-        enter.add("cancel");
+        enter.add("cancel-and-stop");
 
         var preset = new YamlConfiguration();
         preset.options().width(Integer.MAX_VALUE);

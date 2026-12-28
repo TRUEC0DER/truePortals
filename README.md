@@ -16,6 +16,8 @@
 
 Configure Nether, End and region presets in `plugins/truePortals/portal/`. The [region example](src/main/resources/portal/region.yml.example) shows how to outline a portal with particles using `on-tick` and `tick-interval`. Use `/tportals info` to see active groups and timer intervals.
 
+Add `permission: trueportals.vip` alongside `id` in an `on-enter` or `on-activate` group to run it only for players with that permission. Everyone else skips the group.
+
 [Discord](https://discord.gg/ZEkU4R9ZYY) | [Wiki](https://github.com/TRUEC0DER/truePortals/wiki)
 
 ## Development

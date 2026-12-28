@@ -7,7 +7,6 @@ import me.truec0der.trueportals.instruction.InstructionChain;
 import me.truec0der.trueportals.instruction.InstructionContext;
 import me.truec0der.trueportals.portal.preset.PortalPreset;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 
 @RequiredArgsConstructor
@@ -25,19 +24,12 @@ public final class PortalService {
     }
 
     public InstructionChain prepare(InstructionContext context) {
-        PortalPreset preset = context.preset();
-        PortalTrigger trigger = context.trigger();
-        Player player = context.getPlayer();
-        if (trigger == PortalTrigger.ENTER) {
+        if (context.trigger() == PortalTrigger.ENTER) {
             MainConfig config = settings.current().main();
-            boolean enabled = player == null ? config.isWorksEntities() : config.isWorksPlayers();
+            boolean enabled = context.getPlayer() == null ? config.isWorksEntities() : config.isWorksPlayers();
             if (!enabled) return InstructionChain.EMPTY;
         }
 
-        boolean bypassPortal = player != null && (player.hasPermission("trueportals.except.portal." + preset.id())
-                || (trigger == PortalTrigger.ENTER && player.hasPermission("trueportals.except.portal")));
-        boolean bypassDestination = player != null && player.hasPermission("trueportals.except.destination");
-
-        return InstructionChain.prepare(preset.instructions(trigger, bypassPortal, bypassDestination));
+        return InstructionChain.prepare(PortalAccess.instructions(context));
     }
 }

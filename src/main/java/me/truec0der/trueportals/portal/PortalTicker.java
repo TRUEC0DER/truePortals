@@ -24,7 +24,8 @@ public final class PortalTicker {
     }
 
     public void update(PortalPreset preset) {
-        var instructions = preset.instructions(PortalTrigger.TICK, false, false);
+        var context = new InstructionContext(null, preset, PortalTrigger.TICK);
+        var instructions = PortalAccess.instructions(context);
         Timer timer = timers.get(preset.id());
         int interval = preset.tickInterval();
         boolean disabled = interval == 0 || instructions.isEmpty();
@@ -36,7 +37,6 @@ public final class PortalTicker {
         if (disabled) return;
 
         var chain = InstructionChain.prepare(instructions);
-        var context = new InstructionContext(null, preset, PortalTrigger.TICK);
         Runnable actions = () -> chain.execute(context);
         if (timer != null) {
             timer.actions = actions;

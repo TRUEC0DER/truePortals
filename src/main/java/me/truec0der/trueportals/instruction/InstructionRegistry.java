@@ -18,8 +18,8 @@ public final class InstructionRegistry {
     private final Map<String, InstructionAction> actions = new HashMap<>();
 
     public InstructionRegistry() {
-        register(new InstructionAction("cancel", Set.of(CANCEL_EVENT, STOP_CHAIN), Bypass.PORTAL));
-        register(new InstructionAction("stop", Set.of(STOP_CHAIN), Bypass.NONE));
+        register(new InstructionAction("cancel-and-stop", Set.of(CANCEL_EVENT, STOP_CHAIN), Bypass.PORTAL));
+        register(new InstructionAction("stop-chain", Set.of(STOP_CHAIN), Bypass.NONE));
         register(new InstructionAction("cancel-event", Set.of(CANCEL_EVENT), Bypass.PORTAL));
         register(new CommandAction());
         register(new DestinationAction());
