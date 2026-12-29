@@ -1,6 +1,6 @@
 package me.truec0der.trueportals.portal.preset;
 
-import me.truec0der.trueportals.api.instruction.Instruction;
+import me.truec0der.trueportals.api.portal.PortalGroup;
 import me.truec0der.trueportals.api.portal.PortalRegion;
 import me.truec0der.trueportals.api.portal.PortalTrigger;
 import me.truec0der.trueportals.api.portal.PortalType;
@@ -67,7 +67,7 @@ public final class PortalPresetConfig extends ConfigHolder {
             }
             groupsByTrigger.put(trigger, parseGroups(trigger, groups));
         }
-        return new PortalPreset(id, type, region, interval, groupsByTrigger);
+        return new PortalPreset(id, type, region, interval, groupsByTrigger, null);
     }
 
     private PortalRegion parseRegion() {
@@ -98,37 +98,24 @@ public final class PortalPresetConfig extends ConfigHolder {
             if (!(flag instanceof Boolean enabled)) {
                 throw new IllegalArgumentException(at + ".enabled must be true or false");
             }
-            String permission = parsePermission(group, trigger, at);
+            var definition = PortalGroup.builder(groupId)
+                    .enabled(enabled)
+                    .permission(permission(group, "permission", at));
             if (!(group.get("run") instanceof List<?> lines)) throw new IllegalArgumentException(at + ".run must be a list");
-            parsed.add(new PortalPresetGroup(groupId, enabled, permission, parseInstructions(lines, at)));
+            for (int i = 0; i < lines.size(); i++) {
+                if (!(lines.get(i) instanceof String line)) {
+                    throw new IllegalArgumentException(at + ".run[" + i + "]: Expected an instruction string");
+                }
+                definition.run(line);
+            }
+            parsed.add(PortalPresetGroup.parse(definition.build(), type, trigger, parser, at));
         }
         return List.copyOf(parsed);
     }
 
-    private String parsePermission(Map<?, ?> group, PortalTrigger trigger, String at) {
-        if (!group.containsKey("permission")) return null;
-        if (trigger == PortalTrigger.TICK) {
-            throw new IllegalArgumentException(at + ".permission cannot be used on a timer without a player");
-        }
-        if (!(group.get("permission") instanceof String permission) || permission.isEmpty()
-                || permission.chars().anyMatch(Character::isWhitespace)) {
-            throw new IllegalArgumentException(at + ".permission must be a non-empty permission name without spaces");
-        }
-        return permission;
-    }
-
-    private List<Instruction> parseInstructions(List<?> lines, String at) {
-        List<Instruction> instructions = new ArrayList<>();
-        for (int i = 0; i < lines.size(); i++) {
-            try {
-                if (!(lines.get(i) instanceof String line)) throw new IllegalArgumentException("Expected an instruction string");
-                Instruction instruction = parser.parseOrThrow(line);
-                instruction.getAction().validate(instruction, type);
-                instructions.add(instruction);
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException(at + ".run[" + i + "]: " + e.getMessage(), e);
-            }
-        }
-        return instructions;
+    private String permission(Map<?, ?> group, String key, String at) {
+        if (!group.containsKey(key)) return null;
+        if (group.get(key) instanceof String value) return value;
+        throw new IllegalArgumentException(at + "." + key + " must be a permission name");
     }
 }

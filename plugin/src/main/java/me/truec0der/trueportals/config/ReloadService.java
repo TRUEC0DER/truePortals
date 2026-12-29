@@ -1,6 +1,7 @@
 package me.truec0der.trueportals.config;
 
 import lombok.RequiredArgsConstructor;
+import me.truec0der.trueportals.api.portal.PortalDefinition;
 import me.truec0der.trueportals.api.portal.PortalTrigger;
 import me.truec0der.trueportals.instruction.InstructionParser;
 import me.truec0der.trueportals.portal.PortalTicker;
@@ -9,6 +10,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 @RequiredArgsConstructor
 public final class ReloadService {
@@ -21,6 +23,20 @@ public final class ReloadService {
 
     public State current() {
         return current;
+    }
+
+    public void register(Plugin owner, PortalDefinition portal) {
+        ticker.update(current.presets().register(owner, portal));
+    }
+
+    public boolean unregister(Plugin owner, String id) {
+        if (!current.presets().unregister(owner, id)) return false;
+        ticker.remove(id);
+        return true;
+    }
+
+    public void unregisterAll(Plugin owner) {
+        current.presets().unregisterAll(owner).forEach(ticker::remove);
     }
 
     public boolean changeGroup(String id, PortalTrigger trigger, String group, String operation) {
@@ -42,7 +58,7 @@ public final class ReloadService {
             plugin.saveResource("portal/region.yml.example", false);
         }
 
-        PortalPresetRegistry presets = new PortalPresetRegistry(directory, parser);
+        var presets = new PortalPresetRegistry(directory, parser, current == null ? List.of() : current.presets().getAll());
         main.saveDefaults();
         lang.saveDefaults();
         current = new State(main, lang, presets);

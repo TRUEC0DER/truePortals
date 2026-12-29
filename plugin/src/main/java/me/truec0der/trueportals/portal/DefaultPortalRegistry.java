@@ -2,19 +2,23 @@ package me.truec0der.trueportals.portal;
 
 import lombok.RequiredArgsConstructor;
 import me.truec0der.trueportals.api.portal.Portal;
+import me.truec0der.trueportals.api.portal.PortalDefinition;
 import me.truec0der.trueportals.api.portal.PortalRegistry;
 import me.truec0der.trueportals.api.portal.PortalTrigger;
 import me.truec0der.trueportals.api.portal.PortalType;
 import me.truec0der.trueportals.config.ReloadService;
 import me.truec0der.trueportals.portal.preset.PortalPresetRegistry;
 import org.bukkit.Location;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
-public final class DefaultPortalRegistry implements PortalRegistry {
+public final class DefaultPortalRegistry implements PortalRegistry, Listener {
     private final Plugin plugin;
     private final ReloadService settings;
 
@@ -30,6 +34,29 @@ public final class DefaultPortalRegistry implements PortalRegistry {
     private PortalPresetRegistry presets() {
         checkAccess();
         return settings.current().presets();
+    }
+
+    @Override
+    public void register(Plugin owner, PortalDefinition portal) {
+        checkAccess();
+        settings.register(owner, portal);
+    }
+
+    @Override
+    public boolean unregister(Plugin owner, String id) {
+        checkAccess();
+        return settings.unregister(owner, id);
+    }
+
+    @Override
+    public void unregisterAll(Plugin owner) {
+        checkAccess();
+        settings.unregisterAll(owner);
+    }
+
+    @EventHandler
+    public void onPluginDisable(PluginDisableEvent event) {
+        if (event.getPlugin() != plugin) settings.unregisterAll(event.getPlugin());
     }
 
     @Override

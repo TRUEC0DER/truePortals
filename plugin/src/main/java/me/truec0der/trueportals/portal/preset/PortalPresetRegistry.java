@@ -1,8 +1,10 @@
 package me.truec0der.trueportals.portal.preset;
 
+import me.truec0der.trueportals.api.portal.PortalDefinition;
 import me.truec0der.trueportals.api.portal.PortalTrigger;
 import me.truec0der.trueportals.api.portal.PortalType;
 import me.truec0der.trueportals.instruction.InstructionParser;
+import org.bukkit.plugin.Plugin;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,10 +25,47 @@ public final class PortalPresetRegistry {
     private final Map<PortalType, String> vanilla = new EnumMap<>(PortalType.class);
 
     public PortalPresetRegistry(Path directory, InstructionParser parser) {
+        this(directory, parser, List.of());
+    }
+
+    public PortalPresetRegistry(Path directory, InstructionParser parser, List<PortalPreset> previous) {
         this.directory = directory;
         this.parser = parser;
         load();
+        for (PortalPreset preset : previous) {
+            if (preset.owner() != null) add(preset);
+        }
         indexRegions();
+    }
+
+    private void add(PortalPreset preset) {
+        if (presets.putIfAbsent(preset.id(), preset) != null) {
+            throw new IllegalArgumentException("Duplicate portal ID '" + preset.id() + "'");
+        }
+    }
+
+    public PortalPreset register(Plugin owner, PortalDefinition portal) {
+        if (!owner.isEnabled()) throw new IllegalStateException("Portal owner is disabled");
+        PortalPreset preset = PortalPreset.create(owner, portal, parser);
+        add(preset);
+        indexRegions();
+        return preset;
+    }
+
+    public boolean unregister(Plugin owner, String id) {
+        PortalPreset preset = find(id);
+        if (owner == null || preset == null || preset.owner() != owner) return false;
+        presets.remove(id);
+        indexRegions();
+        return true;
+    }
+
+    public List<String> unregisterAll(Plugin owner) {
+        if (owner == null) throw new IllegalArgumentException("Missing portal owner");
+        var ids = presets.values().stream().filter(preset -> preset.owner() == owner).map(PortalPreset::id).toList();
+        ids.forEach(presets::remove);
+        if (!ids.isEmpty()) indexRegions();
+        return ids;
     }
 
     public PortalPreset vanilla(PortalType type) {
@@ -66,7 +105,7 @@ public final class PortalPresetRegistry {
                         throw new IllegalArgumentException(file + ": " + preset.type() + " already configured by " + previous);
                     }
                 }
-                presets.put(preset.id(), preset);
+                add(preset);
             }
         } catch (IOException e) {
             throw new IllegalArgumentException("Cannot read portal presets in " + directory, e);
@@ -76,6 +115,17 @@ public final class PortalPresetRegistry {
     public boolean changeGroup(String presetId, PortalTrigger trigger, String groupId, String operation) {
         PortalPreset current = find(presetId);
         if (current == null) throw new IllegalArgumentException("Unknown portal preset '" + presetId + "'");
+
+        if (current.owner() != null) {
+            int index = current.groupIndex(trigger, groupId);
+            boolean previous = current.groups(trigger).get(index).enabled();
+            boolean enabled = resolveEnabled(operation, previous);
+            if (enabled != previous) {
+                presets.put(presetId, current.withGroupEnabled(trigger, index, enabled));
+                indexRegions();
+            }
+            return enabled;
+        }
 
         Path file = directory.resolve(current.id() + ".yml");
         PortalPresetConfig config = new PortalPresetConfig(file, parser);
@@ -87,12 +137,7 @@ public final class PortalPresetRegistry {
         List<PortalPresetGroup> groups = disk.groups(trigger);
         int index = disk.groupIndex(trigger, groupId);
         boolean wasEnabled = groups.get(index).enabled();
-        boolean enabled = switch (operation.toLowerCase(Locale.ROOT)) {
-            case "enable" -> true;
-            case "disable" -> false;
-            case "toggle" -> !wasEnabled;
-            default -> throw new IllegalArgumentException("Unknown group operation '" + operation + "'");
-        };
+        boolean enabled = resolveEnabled(operation, wasEnabled);
 
         try {
             if (enabled != wasEnabled) config.setGroupEnabled(trigger, index, enabled);
@@ -102,5 +147,14 @@ public final class PortalPresetRegistry {
         presets.put(disk.id(), config.preset());
         if (disk.type() == PortalType.REGION) indexRegions();
         return enabled;
+    }
+
+    private boolean resolveEnabled(String operation, boolean wasEnabled) {
+        return switch (operation.toLowerCase(Locale.ROOT)) {
+            case "enable" -> true;
+            case "disable" -> false;
+            case "toggle" -> !wasEnabled;
+            default -> throw new IllegalArgumentException("Unknown group operation '" + operation + "'");
+        };
     }
 }

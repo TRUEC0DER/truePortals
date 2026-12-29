@@ -23,6 +23,11 @@ public final class PortalTicker {
         presets.forEach(this::update);
     }
 
+    public void remove(String id) {
+        Timer timer = timers.remove(id);
+        if (timer != null) timer.cancel();
+    }
+
     public void update(PortalPreset preset) {
         var context = new PortalContext(null, preset, PortalTrigger.TICK);
         var instructions = PortalAccess.instructions(context);
@@ -30,8 +35,7 @@ public final class PortalTicker {
         int interval = preset.tickInterval();
         boolean disabled = interval == 0 || instructions.isEmpty();
         if (timer != null && (disabled || timer.interval != interval)) {
-            timer.cancel();
-            timers.remove(preset.id());
+            remove(preset.id());
             timer = null;
         }
         if (disabled) return;

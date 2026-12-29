@@ -79,7 +79,9 @@ public final class RegionListener implements Listener {
     }
 
     private void runActions(UUID id, InstructionChain chain, PortalContext context) {
-        executing.put(id, context.portal().id());
+        PortalPreset preset = context.portal();
+        if (preset.owner() != null && settings.current().presets().find(preset.id()) != preset) return;
+        executing.put(id, preset.id());
         try {
             chain.execute(context);
         } finally {

@@ -5,6 +5,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public interface Portal {
+    static PortalDefinition.Builder builder(String id) {
+        return new PortalDefinition.Builder(id);
+    }
+
     String id();
 
     PortalType type();

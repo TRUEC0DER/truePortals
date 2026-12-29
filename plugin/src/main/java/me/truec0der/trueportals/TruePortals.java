@@ -19,13 +19,15 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class TruePortals extends JavaPlugin {
     private ReloadService settings;
+    private DefaultPortalRegistry registry;
 
     @Override
     public void onLoad() {
         var instructions = new DefaultInstructionRegistry();
         PortalTicker ticker = new PortalTicker(this);
         settings = new ReloadService(this, new InstructionParser(instructions), ticker);
-        TruePortalsAPI.initialize(new DefaultPortalRegistry(this, settings), instructions);
+        registry = new DefaultPortalRegistry(this, settings);
+        TruePortalsAPI.initialize(registry, instructions);
     }
 
     @Override
@@ -60,6 +62,7 @@ public final class TruePortals extends JavaPlugin {
     private void initListeners() {
         PortalService portals = new PortalService(settings);
         var manager = getServer().getPluginManager();
+        manager.registerEvents(registry, this);
         manager.registerEvents(new PortalEnterListener(portals), this);
         manager.registerEvents(new PortalActivateListener(portals), this);
         manager.registerEvents(new RegionListener(this, settings, portals), this);
