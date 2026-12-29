@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 public record PortalGroupDefinition(String id, boolean enabled, @Nullable String permission,
-                                    List<Step> steps) implements PortalGroup {
+                                    @Nullable String bypassPermission, List<Step> steps) implements PortalGroup {
     public PortalGroupDefinition {
         Objects.requireNonNull(id, "Missing group ID");
         steps = List.copyOf(steps);
@@ -41,6 +41,7 @@ public record PortalGroupDefinition(String id, boolean enabled, @Nullable String
         private final List<Step> steps = new ArrayList<>();
         private boolean enabled = true;
         private String permission;
+        private String bypassPermission;
 
         Builder(String id) {
             this.id = id;
@@ -53,6 +54,11 @@ public record PortalGroupDefinition(String id, boolean enabled, @Nullable String
 
         public Builder permission(String permission) {
             this.permission = permission;
+            return this;
+        }
+
+        public Builder bypassPermission(String permission) {
+            this.bypassPermission = permission;
             return this;
         }
 
@@ -72,7 +78,7 @@ public record PortalGroupDefinition(String id, boolean enabled, @Nullable String
         }
 
         public PortalGroupDefinition build() {
-            return new PortalGroupDefinition(id, enabled, permission, steps);
+            return new PortalGroupDefinition(id, enabled, permission, bypassPermission, steps);
         }
     }
 }

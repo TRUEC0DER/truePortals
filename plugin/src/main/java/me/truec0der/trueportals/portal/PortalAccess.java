@@ -2,9 +2,6 @@ package me.truec0der.trueportals.portal;
 
 import lombok.experimental.UtilityClass;
 import me.truec0der.trueportals.api.instruction.Instruction;
-import me.truec0der.trueportals.api.instruction.InstructionAction.Bypass;
-import me.truec0der.trueportals.api.portal.PortalTrigger;
-import me.truec0der.trueportals.portal.preset.PortalPreset;
 import me.truec0der.trueportals.portal.preset.PortalPresetGroup;
 import org.bukkit.entity.Player;
 
@@ -13,19 +10,12 @@ import java.util.List;
 @UtilityClass
 class PortalAccess {
     List<Instruction> instructions(PortalContext context) {
-        PortalPreset preset = context.portal();
-        PortalTrigger trigger = context.trigger();
         Player player = context.getPlayer();
-        boolean bypassPortal = player != null && (player.hasPermission("trueportals.except.portal." + preset.id())
-                || (trigger == PortalTrigger.ENTER && player.hasPermission("trueportals.except.portal")));
-        boolean bypassDestination = player != null && player.hasPermission("trueportals.except.destination");
-
-        return preset.groups(trigger).stream()
+        return context.portal().groups(context.trigger()).stream()
                 .filter(PortalPresetGroup::enabled)
                 .filter(group -> group.permission() == null || (player != null && player.hasPermission(group.permission())))
-                .filter(group -> !bypassPortal || !group.restrictsPortal())
+                .filter(group -> group.bypassPermission() == null || player == null || !player.hasPermission(group.bypassPermission()))
                 .flatMap(group -> group.instructions().stream())
-                .filter(instruction -> !bypassDestination || instruction.getAction().getBypass() != Bypass.DESTINATION)
                 .toList();
     }
 }

@@ -40,7 +40,7 @@ public record PortalPreset(String id, PortalType type, PortalRegion region, int 
         var updated = new EnumMap<>(groups);
         var entries = new ArrayList<>(groups(trigger));
         var group = entries.get(index);
-        entries.set(index, new PortalPresetGroup(group.id(), enabled, group.permission(), group.instructions()));
+        entries.set(index, new PortalPresetGroup(group.id(), enabled, group.permission(), group.bypassPermission(), group.instructions()));
         updated.put(trigger, List.copyOf(entries));
         return new PortalPreset(id, type, region, tickInterval, updated, owner);
     }

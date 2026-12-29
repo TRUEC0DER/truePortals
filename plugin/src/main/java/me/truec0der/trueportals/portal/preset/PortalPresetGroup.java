@@ -2,7 +2,6 @@ package me.truec0der.trueportals.portal.preset;
 
 import me.truec0der.trueportals.api.instruction.Instruction;
 import me.truec0der.trueportals.api.instruction.InstructionAction;
-import me.truec0der.trueportals.api.instruction.InstructionAction.Bypass;
 import me.truec0der.trueportals.api.portal.PortalGroup;
 import me.truec0der.trueportals.api.portal.PortalGroupDefinition;
 import me.truec0der.trueportals.api.portal.PortalTrigger;
@@ -13,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public record PortalPresetGroup(String id, boolean enabled, String permission,
+public record PortalPresetGroup(String id, boolean enabled, String permission, String bypassPermission,
                                 List<Instruction> instructions) implements PortalGroup {
     public PortalPresetGroup {
         instructions = List.copyOf(instructions);
@@ -22,6 +21,7 @@ public record PortalPresetGroup(String id, boolean enabled, String permission,
     static PortalPresetGroup parse(PortalGroupDefinition group, PortalType type, PortalTrigger trigger,
                                    InstructionParser parser, String at) {
         validatePermission(group.permission(), trigger, at + ".permission");
+        validatePermission(group.bypassPermission(), trigger, at + ".bypass-permission");
 
         List<Instruction> instructions = new ArrayList<>();
         for (var step : group.steps()) {
@@ -33,7 +33,7 @@ public record PortalPresetGroup(String id, boolean enabled, String permission,
                 throw new IllegalArgumentException(at + ".run[" + instructions.size() + "]: " + e.getMessage(), e);
             }
         }
-        return new PortalPresetGroup(group.id(), group.enabled(), group.permission(), instructions);
+        return new PortalPresetGroup(group.id(), group.enabled(), group.permission(), group.bypassPermission(), instructions);
     }
 
     private static Instruction prepare(PortalGroupDefinition.Step step, InstructionParser parser) {
@@ -52,9 +52,5 @@ public record PortalPresetGroup(String id, boolean enabled, String permission,
         if (permission.isEmpty() || permission.chars().anyMatch(Character::isWhitespace)) {
             throw new IllegalArgumentException(at + " must be a non-empty permission name without spaces");
         }
-    }
-
-    public boolean restrictsPortal() {
-        return instructions.stream().anyMatch(instruction -> instruction.getAction().getBypass() == Bypass.PORTAL);
     }
 }

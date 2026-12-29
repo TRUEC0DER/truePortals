@@ -20,5 +20,6 @@ actions:
   on-enter:
     - id: welcome
       # permission: trueportals.vip
+      # bypass-permission: trueportals.skip.welcome
       run:
         - 'message text:"<light_purple>Welcome to %portal_id%!"'

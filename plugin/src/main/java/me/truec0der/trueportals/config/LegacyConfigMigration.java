@@ -150,17 +150,19 @@ final class LegacyConfigMigration {
         var preset = new YamlConfiguration();
         preset.options().width(Integer.MAX_VALUE);
         preset.set("type", type == PortalType.NETHER ? "NETHER" : "END");
-        preset.set("actions.on-activate", List.of(group("deny-activate", denyActivation, activate)));
+        preset.set("actions.on-activate", List.of(
+                group("deny-activate", denyActivation, "trueportals.except.portal." + id, activate)));
         preset.set("actions.on-enter", List.of(
-                group("deny-entry", denyEntry, enter),
-                group("redirect", redirect, List.of(destination(config, path, type, redirect)))));
+                group("deny-entry", denyEntry, "trueportals.except.portal", enter),
+                group("redirect", redirect, "trueportals.except.destination", List.of(destination(config, path, type, redirect)))));
         return preset;
     }
 
-    private Map<String, Object> group(String id, boolean enabled, List<String> run) {
+    private Map<String, Object> group(String id, boolean enabled, String bypassPermission, List<String> run) {
         Map<String, Object> group = new LinkedHashMap<>();
         group.put("id", id);
         group.put("enabled", enabled);
+        group.put("bypass-permission", bypassPermission);
         group.put("run", run);
         return group;
     }

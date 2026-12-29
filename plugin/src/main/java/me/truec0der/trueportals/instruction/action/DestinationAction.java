@@ -27,7 +27,7 @@ public final class DestinationAction extends InstructionAction {
 
     public DestinationAction() {
         super("destination", List.of(X, Y, Z, WORLD, YAW, PITCH),
-                Set.of(InstructionBehaviour.CANCEL_EVENT), Bypass.DESTINATION, DestinationAction::execute);
+                Set.of(InstructionBehaviour.CANCEL_EVENT), DestinationAction::execute);
     }
 
     private static void execute(Instruction instruction, InstructionContext context) {

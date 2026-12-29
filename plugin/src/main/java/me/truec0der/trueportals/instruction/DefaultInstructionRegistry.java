@@ -1,7 +1,6 @@
 package me.truec0der.trueportals.instruction;
 
 import me.truec0der.trueportals.api.instruction.InstructionAction;
-import me.truec0der.trueportals.api.instruction.InstructionAction.Bypass;
 import me.truec0der.trueportals.api.instruction.InstructionRegistry;
 import me.truec0der.trueportals.instruction.action.CommandAction;
 import me.truec0der.trueportals.instruction.action.DestinationAction;
@@ -20,9 +19,9 @@ public final class DefaultInstructionRegistry implements InstructionRegistry {
     private final Map<String, InstructionAction> actions = new HashMap<>();
 
     public DefaultInstructionRegistry() {
-        register(new InstructionAction("cancel-and-stop", Set.of(CANCEL_EVENT, STOP_CHAIN), Bypass.PORTAL));
-        register(new InstructionAction("stop-chain", Set.of(STOP_CHAIN), Bypass.NONE));
-        register(new InstructionAction("cancel-event", Set.of(CANCEL_EVENT), Bypass.PORTAL));
+        register(new InstructionAction("cancel-and-stop", Set.of(CANCEL_EVENT, STOP_CHAIN)));
+        register(new InstructionAction("stop-chain", Set.of(STOP_CHAIN)));
+        register(new InstructionAction("cancel-event", Set.of(CANCEL_EVENT)));
         register(new CommandAction());
         register(new DestinationAction());
         register(new MessageAction());

@@ -28,6 +28,12 @@ permissions:
   trueportals.except.portal:
     description: Allows players to bypass portal entry restrictions
     default: op
+  trueportals.except.portal.nether:
+    description: Allows players to bypass the default Nether activation restriction
+    default: op
+  trueportals.except.portal.end:
+    description: Allows players to bypass the default End activation restriction
+    default: op
   trueportals.except.destination:
     description: Allows player to ignore changed portal destination
     default: op
@@ -44,4 +50,6 @@ permissions:
   trueportals.except.*:
     children:
       trueportals.except.portal: true
+      trueportals.except.portal.nether: true
+      trueportals.except.portal.end: true
       trueportals.except.destination: true

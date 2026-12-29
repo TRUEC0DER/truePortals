@@ -100,7 +100,8 @@ public final class PortalPresetConfig extends ConfigHolder {
             }
             var definition = PortalGroup.builder(groupId)
                     .enabled(enabled)
-                    .permission(permission(group, "permission", at));
+                    .permission(permission(group, "permission", at))
+                    .bypassPermission(permission(group, "bypass-permission", at));
             if (!(group.get("run") instanceof List<?> lines)) throw new IllegalArgumentException(at + ".run must be a list");
             for (int i = 0; i < lines.size(); i++) {
                 if (!(lines.get(i) instanceof String line)) {

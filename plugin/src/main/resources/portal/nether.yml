@@ -7,6 +7,7 @@ actions:
   on-activate:
     - id: deny-activate
       enabled: false
+      bypass-permission: trueportals.except.portal.nether
       run:
         - 'title subtitle:"<red>You cannot light this Nether portal"'
         - 'cancel-and-stop'
@@ -14,11 +15,13 @@ actions:
   on-enter:
     - id: deny-entry
       enabled: false
+      bypass-permission: trueportals.except.portal
       run:
         - 'title title:"<red>Nether portal closed" subtitle:"<gray>Passage is disabled"'
         - 'cancel-and-stop'
 
     - id: redirect
       enabled: false
+      bypass-permission: trueportals.except.destination
       run:
         - 'destination world:world_the_end x:0 y:0 z:0 yaw:0 pitch:0'

@@ -12,4 +12,6 @@ public interface PortalGroup {
     boolean enabled();
 
     @Nullable String permission();
+
+    @Nullable String bypassPermission();
 }
