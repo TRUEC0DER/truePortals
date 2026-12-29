@@ -34,7 +34,7 @@ update:
       <#A55AE3>|
 command-help: |-
   <#A55AE3>| » Команды
-  <#A55AE3>| <white>/tportals info » <#A55AE3>Пресеты и статусы групп
+  <#A55AE3>| <white>/tportals info [страница] » <#A55AE3>Порталы и статусы групп
   <#A55AE3>| <white>/tportals group » <#A55AE3>Управление группами
   <#A55AE3>| <white>/tportals reload » <#A55AE3>Перечитать настройки и пресеты
   <#A55AE3>| <white>/tportals help » <#A55AE3>Показать эту справку
@@ -54,6 +54,11 @@ preset-guide:
 preset-info:
   empty: '<#A55AE3>| %no-presets%'
   preset: '<#A55AE3>| » <white>%preset%</white> (%type%)'
+  plugin: ' <dark_gray>· <gray>Плагин <#A9BFE8>%plugin%'
+  pagination: '<#A55AE3>| %previous%Страница <white>%page%</white>/<white>%pages%</white>%next%'
+  previous: '<#A9BFE8>« Назад  '
+  next: '  <#A9BFE8>Вперёд »'
+  invalid-page: '<#A55AE3>| <red>Неверная страница. <white>/tportals info [1–%pages%]'
   trigger: '<#A55AE3>| %trigger%'
   trigger-empty: '<#A55AE3>| %trigger% » %no-groups%'
   group: '<#A55AE3>|   <white>%group%</white> » %status%'

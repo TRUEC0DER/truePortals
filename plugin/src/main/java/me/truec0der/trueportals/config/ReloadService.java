@@ -1,5 +1,6 @@
 package me.truec0der.trueportals.config;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.truec0der.trueportals.api.portal.PortalDefinition;
 import me.truec0der.trueportals.api.portal.PortalTrigger;
@@ -16,6 +17,7 @@ import java.util.List;
 public final class ReloadService {
     public record State(MainConfig main, LangConfig lang, PortalPresetRegistry presets) {}
 
+    @Getter
     private final Plugin plugin;
     private final InstructionParser parser;
     private final PortalTicker ticker;

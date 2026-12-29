@@ -34,7 +34,7 @@ update:
       <#A55AE3>|
 command-help: |-
   <#A55AE3>| » Commands
-  <#A55AE3>| <white>/tportals info » <#A55AE3>View presets and group states
+  <#A55AE3>| <white>/tportals info [page] » <#A55AE3>Portals and group states
   <#A55AE3>| <white>/tportals group » <#A55AE3>Manage groups
   <#A55AE3>| <white>/tportals reload » <#A55AE3>Reload settings and presets
   <#A55AE3>| <white>/tportals help » <#A55AE3>Show this help
@@ -54,6 +54,11 @@ preset-guide:
 preset-info:
   empty: '<#A55AE3>| %no-presets%'
   preset: '<#A55AE3>| » <white>%preset%</white> (%type%)'
+  plugin: ' <dark_gray>· <gray>Plugin <#A9BFE8>%plugin%'
+  pagination: '<#A55AE3>| %previous%Page <white>%page%</white>/<white>%pages%</white>%next%'
+  previous: '<#A9BFE8>« Back  '
+  next: '  <#A9BFE8>Next »'
+  invalid-page: '<#A55AE3>| <red>Invalid page. <white>/tportals info [1–%pages%]'
   trigger: '<#A55AE3>| %trigger%'
   trigger-empty: '<#A55AE3>| %trigger% » %no-groups%'
   group: '<#A55AE3>|   <white>%group%</white> » %status%'

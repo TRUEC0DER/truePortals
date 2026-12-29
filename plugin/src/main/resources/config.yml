@@ -1,4 +1,5 @@
 locale: en # Supports locales: en / ru
+portals-per-page: 3 # Portals shown per page in /tportals info
 update:
   check: true # Send notifications in console if it detects new version
   auto: false # Download verified updates for the next restart

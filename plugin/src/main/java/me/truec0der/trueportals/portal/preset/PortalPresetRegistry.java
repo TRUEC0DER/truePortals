@@ -91,6 +91,10 @@ public final class PortalPresetRegistry {
         return presets.get(id);
     }
 
+    public int size() {
+        return presets.size();
+    }
+
     public List<PortalPreset> getAll() {
         return List.copyOf(presets.values());
     }
