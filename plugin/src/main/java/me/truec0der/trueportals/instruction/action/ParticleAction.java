@@ -23,7 +23,7 @@ public final class ParticleAction extends InstructionAction {
     private static final InstructionArgument<Particle> TYPE =
             new InstructionArgumentType<>(Particle.class, ParticleAction::parseParticle).required("type");
     private static final InstructionArgument<Integer> COUNT = INTEGER.optional("count");
-    private static final InstructionArgument<String> WORLD = STRING.optional("world");
+    private static final InstructionArgument<String> WORLD = STRING.optional("world").placeholders(false);
     private static final InstructionArgument<Double> X = DOUBLE.optional("x");
     private static final InstructionArgument<Double> Y = DOUBLE.optional("y");
     private static final InstructionArgument<Double> Z = DOUBLE.optional("z");
@@ -46,6 +46,11 @@ public final class ParticleAction extends InstructionAction {
     }
 
     @Override
+    public void validateTemplate(Instruction instruction, PortalType type) {
+        validate(instruction, type);
+    }
+
+    @Override
     public void validate(Instruction instruction, PortalType type) {
         Integer count = instruction.get(COUNT);
         if (count != null && (count < 1 || count > 256)) {
@@ -53,11 +58,11 @@ public final class ParticleAction extends InstructionAction {
         }
 
         String world = instruction.get(WORLD);
-        Double x = instruction.get(X);
-        Double y = instruction.get(Y);
-        Double z = instruction.get(Z);
-        if (type == PortalType.REGION && world == null && x == null && y == null && z == null) return;
-        if (world == null || world.isBlank() || x == null || y == null || z == null) {
+        boolean x = instruction.hasArgument(X);
+        boolean y = instruction.hasArgument(Y);
+        boolean z = instruction.hasArgument(Z);
+        if (type == PortalType.REGION && world == null && !x && !y && !z) return;
+        if (world == null || world.isBlank() || !x || !y || !z) {
             throw new IllegalArgumentException("A particle point requires world, x, y and z");
         }
     }

@@ -6,8 +6,10 @@ import me.truec0der.trueportals.api.instruction.InstructionBehaviour;
 import me.truec0der.trueportals.api.instruction.InstructionContext;
 
 import java.util.List;
+import java.util.logging.Logger;
 
 public record InstructionChain(List<Instruction> instructions, boolean cancelEvent) {
+    private static final Logger LOGGER = Logger.getLogger("truePortals");
     public static final InstructionChain EMPTY = new InstructionChain(List.of(), false);
 
     public InstructionChain {
@@ -30,7 +32,13 @@ public record InstructionChain(List<Instruction> instructions, boolean cancelEve
 
     public void execute(InstructionContext context) {
         for (Instruction instruction : instructions) {
-            instruction.getAction().getHandler().accept(instruction, context);
+            InstructionAction action = instruction.getAction();
+            try {
+                action.getHandler().accept(instruction, context);
+            } catch (Instruction.ResolutionException e) {
+                LOGGER.warning(context.portal().id() + "." + context.trigger().key()
+                        + ": Skipping '" + action.getKey() + "': " + e.getMessage());
+            }
         }
     }
 }

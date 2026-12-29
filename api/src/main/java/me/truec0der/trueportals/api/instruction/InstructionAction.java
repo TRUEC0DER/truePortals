@@ -56,7 +56,8 @@ public class InstructionAction {
         this.arguments = Map.copyOf(byKey);
         this.requiredArguments = arguments.stream().filter(InstructionArgument::required).toList();
         this.behaviours = Set.copyOf(behaviours);
-        this.handler = Objects.requireNonNull(handler);
+        Objects.requireNonNull(handler);
+        this.handler = (instruction, context) -> handler.accept(instruction.forContext(context), context);
         this.validator = Objects.requireNonNull(validator);
     }
 
@@ -82,6 +83,10 @@ public class InstructionAction {
 
     public InstructionArgument<?> getArgument(String key) {
         return arguments.get(key);
+    }
+
+    public void validateTemplate(Instruction instruction, PortalType type) {
+        if (!instruction.isDynamic()) validate(instruction, type);
     }
 
     public void validate(Instruction instruction, PortalType type) {

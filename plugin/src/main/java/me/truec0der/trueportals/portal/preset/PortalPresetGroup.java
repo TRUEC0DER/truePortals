@@ -27,7 +27,7 @@ public record PortalPresetGroup(String id, boolean enabled, String permission, S
         for (var step : group.steps()) {
             try {
                 Instruction instruction = prepare(step, parser);
-                instruction.getAction().validate(instruction, type);
+                instruction.getAction().validateTemplate(instruction, type);
                 instructions.add(instruction);
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(at + ".run[" + instructions.size() + "]: " + e.getMessage(), e);

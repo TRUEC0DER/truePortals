@@ -10,6 +10,7 @@ import java.util.Optional;
 public final class Instruction {
     private final InstructionAction action;
     private final Map<String, Object> parsedArguments;
+    private final Map<String, String> templates;
 
     public static Builder builder(InstructionAction action) {
         return new Builder(action);
@@ -17,23 +18,74 @@ public final class Instruction {
 
     public Instruction(InstructionAction action, Map<String, Object> parsedArguments) {
         this.action = action;
+        var values = new HashMap<>(parsedArguments);
+        var templates = new HashMap<String, String>();
         for (var entry : parsedArguments.entrySet()) {
             var argument = action.getArgument(entry.getKey());
             if (argument == null) throw new IllegalArgumentException("Unknown argument '" + entry.getKey() + "'");
+            if (entry.getValue() instanceof String text && argument.hasPlaceholders(text)) {
+                templates.put(argument.key(), text);
+                if (argument.type() != String.class) values.remove(argument.key());
+                continue;
+            }
             if (!argument.type().isInstance(entry.getValue())) {
                 throw new IllegalArgumentException("Expected " + argument.type().getSimpleName() + " for '" + argument.key() + "'");
             }
         }
-        this.parsedArguments = Map.copyOf(parsedArguments);
+        this.parsedArguments = Map.copyOf(values);
+        this.templates = Map.copyOf(templates);
         for (var argument : action.getRequiredArguments()) {
-            if (!this.parsedArguments.containsKey(argument.key())) {
+            if (!hasArgument(argument)) {
                 throw new IllegalArgumentException("Missing required argument '" + argument.key() + "'");
             }
         }
     }
 
+    private Instruction(Instruction source, InstructionContext context) {
+        this.action = source.action;
+        this.templates = Map.of();
+        var values = new HashMap<>(source.parsedArguments);
+        source.templates.forEach((key, template) -> {
+            var argument = action.getArgument(key);
+            try {
+                String value = context.resolvePlaceholders(template);
+                Object parsed = argument.parse(value);
+                if (!argument.type().isInstance(parsed)) throw new IllegalArgumentException("Unexpected parser result");
+                values.put(key, parsed);
+            } catch (RuntimeException e) {
+                throw new ResolutionException("Invalid " + argument.type().getSimpleName() + " for '" + key + "' (" + template + ")", e);
+            }
+        });
+        this.parsedArguments = Map.copyOf(values);
+    }
+
+    Instruction forContext(InstructionContext context) {
+        if (!isDynamic()) return this;
+        var resolved = new Instruction(this, context);
+        try {
+            action.validate(resolved, context.portal().type());
+        } catch (RuntimeException e) {
+            throw new ResolutionException("Invalid arguments", e);
+        }
+        return resolved;
+    }
+
     public InstructionAction getAction() {
         return action;
+    }
+
+    public boolean isDynamic() {
+        return !templates.isEmpty();
+    }
+
+    public boolean hasArgument(InstructionArgument<?> argument) {
+        return parsedArguments.containsKey(argument.key()) || templates.containsKey(argument.key());
+    }
+
+    public static final class ResolutionException extends IllegalArgumentException {
+        private ResolutionException(String message, RuntimeException cause) {
+            super(message + ": " + cause.getMessage(), cause);
+        }
     }
 
     public <T> T get(InstructionArgument<T> argument) {
@@ -62,7 +114,7 @@ public final class Instruction {
         public Builder argument(String key, String value) {
             var argument = action.getArgument(key);
             if (argument == null) throw new IllegalArgumentException("Unknown argument '" + key + "'");
-            return put(key, argument.parse(value));
+            return put(key, argument.hasPlaceholders(value) ? value : argument.parse(value));
         }
 
         private Builder put(String key, Object value) {

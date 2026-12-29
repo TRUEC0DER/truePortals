@@ -21,7 +21,7 @@ public final class DestinationAction extends InstructionAction {
     private static final InstructionArgument<Double> X = DOUBLE.required("x");
     private static final InstructionArgument<Double> Y = DOUBLE.required("y");
     private static final InstructionArgument<Double> Z = DOUBLE.required("z");
-    private static final InstructionArgument<String> WORLD = STRING.optional("world");
+    private static final InstructionArgument<String> WORLD = STRING.optional("world").placeholders(false);
     private static final InstructionArgument<Float> YAW = FLOAT.optional("yaw");
     private static final InstructionArgument<Float> PITCH = FLOAT.optional("pitch");
 

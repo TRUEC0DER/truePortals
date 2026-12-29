@@ -15,7 +15,7 @@ import static me.truec0der.trueportals.api.instruction.argument.InstructionArgum
 public final class CommandAction extends InstructionAction {
     private static final InstructionArgument<String> LINE = STRING.required("line");
     private static final InstructionArgument<String> AS =
-            new InstructionArgumentType<>(String.class, CommandAction::parseSender).optional("as");
+            new InstructionArgumentType<>(String.class, CommandAction::parseSender).optional("as").placeholders(false);
 
     public CommandAction() {
         super("command", List.of(LINE, AS), CommandAction::execute);
@@ -29,7 +29,7 @@ public final class CommandAction extends InstructionAction {
     }
 
     private static void execute(Instruction instruction, InstructionContext context) {
-        String line = context.resolvePlaceholders(instruction.get(LINE)).strip();
+        String line = instruction.get(LINE).strip();
         if (line.startsWith("/")) line = line.substring(1).strip();
         if (line.isEmpty()) return;
 

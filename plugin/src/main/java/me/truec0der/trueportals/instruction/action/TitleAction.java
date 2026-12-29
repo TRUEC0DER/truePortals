@@ -27,11 +27,6 @@ public final class TitleAction extends InstructionAction {
         String title = instruction.getOptional(TITLE).orElse("");
         String subtitle = instruction.getOptional(SUBTITLE).orElse("");
 
-        player.showTitle(
-                Title.title(
-                        MessageUtil.create(context.resolvePlaceholders(title)),
-                        MessageUtil.create(context.resolvePlaceholders(subtitle))
-                )
-        );
+        player.showTitle(Title.title(MessageUtil.create(title), MessageUtil.create(subtitle)));
     }
 }

@@ -22,7 +22,6 @@ public final class MessageAction extends InstructionAction {
         Player player = context.getPlayer();
         if (player == null) return;
 
-        String text = context.resolvePlaceholders(instruction.get(TEXT));
-        player.sendMessage(MessageUtil.create(text));
+        player.sendMessage(MessageUtil.create(instruction.get(TEXT)));
     }
 }
