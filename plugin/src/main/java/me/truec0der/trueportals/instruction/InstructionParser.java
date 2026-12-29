@@ -5,9 +5,7 @@ import me.truec0der.trueportals.api.instruction.Instruction;
 import me.truec0der.trueportals.api.instruction.InstructionAction;
 import me.truec0der.trueportals.api.instruction.InstructionRegistry;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,13 +46,16 @@ public class InstructionParser {
 
         int start = line.indexOf(actionKey) + actionKey.length();
 
-        return new Instruction(action, parseArguments(action, line, start));
+        var arguments = parseArguments(action, line, start);
+        try {
+            return arguments.build();
+        } catch (IllegalArgumentException e) {
+            throw error(line.length(), e.getMessage());
+        }
     }
 
-    private Map<String, Object> parseArguments(
-            InstructionAction action, String line, int start
-    ) {
-        Map<String, Object> values = new HashMap<>();
+    private Instruction.Builder parseArguments(InstructionAction action, String line, int start) {
+        var builder = Instruction.builder(action);
         Matcher matcher = ARGUMENT.matcher(line);
 
         while (start < line.length()) {
@@ -67,12 +68,11 @@ public class InstructionParser {
 
             var argument = action.getArgument(key);
             if (argument == null) throw error(position, "Unknown argument '" + key + "'");
-            if (values.containsKey(key)) throw error(position, "Duplicate argument '" + key + "'");
 
             String value = readValue(matcher, line, key);
 
             try {
-                values.put(key, argument.parse(value));
+                builder.argument(key, value);
             } catch (NumberFormatException e) {
                 String type = argument.type().getSimpleName().toUpperCase(Locale.ROOT);
                 throw error(matcher.end(), "Invalid " + type + " value for argument '" + key + "': " + value);
@@ -83,14 +83,7 @@ public class InstructionParser {
             start = matcher.end();
         }
 
-        for (var argument : action.getRequiredArguments()) {
-            if (!values.containsKey(argument.key())) {
-                throw error(line.length(),
-                        "Missing required argument '" + argument.key() + "'");
-            }
-        }
-
-        return values;
+        return builder;
     }
 
     private String readValue(Matcher matcher, String line, String key) {

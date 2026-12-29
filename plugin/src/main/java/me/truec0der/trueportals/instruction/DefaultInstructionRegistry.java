@@ -10,7 +10,6 @@ import me.truec0der.trueportals.instruction.action.TitleAction;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 
 import static me.truec0der.trueportals.api.instruction.InstructionBehaviour.CANCEL_EVENT;
 import static me.truec0der.trueportals.api.instruction.InstructionBehaviour.STOP_CHAIN;
@@ -19,9 +18,9 @@ public final class DefaultInstructionRegistry implements InstructionRegistry {
     private final Map<String, InstructionAction> actions = new HashMap<>();
 
     public DefaultInstructionRegistry() {
-        register(new InstructionAction("cancel-and-stop", Set.of(CANCEL_EVENT, STOP_CHAIN)));
-        register(new InstructionAction("stop-chain", Set.of(STOP_CHAIN)));
-        register(new InstructionAction("cancel-event", Set.of(CANCEL_EVENT)));
+        register(InstructionAction.builder("cancel-and-stop").behaviours(CANCEL_EVENT, STOP_CHAIN).build());
+        register(InstructionAction.builder("stop-chain").behaviours(STOP_CHAIN).build());
+        register(InstructionAction.builder("cancel-event").behaviours(CANCEL_EVENT).build());
         register(new CommandAction());
         register(new DestinationAction());
         register(new MessageAction());
@@ -31,9 +30,6 @@ public final class DefaultInstructionRegistry implements InstructionRegistry {
 
     @Override
     public void register(InstructionAction action) {
-        if (action.getKey().isBlank() || action.getKey().chars().anyMatch(Character::isWhitespace)) {
-            throw new IllegalArgumentException("Expected a non-empty instruction key without spaces");
-        }
         if (actions.putIfAbsent(action.getKey(), action) != null) {
             throw new IllegalArgumentException("Duplicate instruction '" + action.getKey() + "'");
         }
