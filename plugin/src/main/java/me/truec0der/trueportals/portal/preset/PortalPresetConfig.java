@@ -73,9 +73,9 @@ public final class PortalPresetConfig extends ConfigHolder {
     private PortalRegion parseRegion() {
         if (!config.isString("region.world")) throw new IllegalArgumentException("Expected a world name in region.world");
         String world = config.getString("region.world");
-        int[] min = coordinates("region.min");
-        int[] max = coordinates("region.max");
-        return new PortalRegion(world, min[0], min[1], min[2], max[0], max[1], max[2]);
+        int[] pos1 = coordinates("region.pos1");
+        int[] pos2 = coordinates("region.pos2");
+        return new PortalRegion(world, pos1[0], pos1[1], pos1[2], pos2[0], pos2[1], pos2[2]);
     }
 
     private int[] coordinates(String path) {

@@ -4,8 +4,8 @@
 type: REGION
 region:
   world: world
-  min: [10, 64, 10]
-  max: [11, 66, 10]
+  pos1: [10, 64, 10] # Opposite corners in either order
+  pos2: [11, 66, 10]
 
 tick-interval: 10 # Server ticks between runs. Default 20. Set to 0 to disable on-tick.
 actions:
