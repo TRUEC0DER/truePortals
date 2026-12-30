@@ -1,0 +1,163 @@
+# Java API
+
+[← Documentation](README.md) · [Русский](ru/api.md)
+
+## Adding the API
+
+**1. Publish the API from the truePortals project root**
+
+```shell
+./gradlew :api:publishToMavenLocal
+```
+
+**2. `build.gradle.kts`**
+
+Add the dependency alongside Paper API. Match the API version to the plugin version.
+
+```kotlin
+repositories {
+    mavenLocal()
+}
+
+dependencies {
+    compileOnly("me.truec0der:trueportals-api:2.0.0")
+}
+```
+
+**3. `plugin.yml`**
+
+```yaml
+name: ExamplePlugin
+version: '1.0'
+main: example.ExamplePlugin
+api-version: '1.18'
+depend: [truePortals]
+```
+
+## Registering an instruction and a portal
+
+For example, let’s create a portal called `market` and an instruction called `greet`. Players with `market.enter` will receive a message on entry unless they also have `market.skip.welcome`.
+
+<details>
+<summary><strong>ExamplePlugin.java</strong> · Full example</summary>
+
+```java
+package example;
+
+import me.truec0der.trueportals.TruePortalsAPI;
+import me.truec0der.trueportals.api.instruction.InstructionAction;
+import me.truec0der.trueportals.api.instruction.argument.InstructionArgumentType;
+import me.truec0der.trueportals.api.portal.Portal;
+import me.truec0der.trueportals.api.portal.PortalRegion;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class ExamplePlugin extends JavaPlugin {
+    private TruePortalsAPI api;
+
+    @Override
+    public void onLoad() {
+        api = TruePortalsAPI.get();
+
+        // Register the instruction before truePortals loads the presets
+        var text = InstructionArgumentType.STRING.required("text");
+        var greet = InstructionAction.builder("greet")
+                .arguments(text)
+                .handler((instruction, context) -> {
+                    var player = context.getPlayer();
+                    if (player != null) player.sendMessage(instruction.get(text));
+                })
+                .build();
+
+        api.instructions().register(greet);
+    }
+
+    @Override
+    public void onEnable() {
+        // Specify two opposite corners of the portal
+        var region = PortalRegion.builder("world")
+                .pos1(10, 64, 10)
+                .pos2(11, 66, 10)
+                .build();
+
+        var welcome = api.instructions().builder("greet")
+                .argument("text", "Hello, %player_name%!")
+                .build();
+
+        var portal = Portal.builder("market")
+                .region(region)
+                .onEnter("welcome", group -> group
+                        .permission("market.enter")
+                        .bypassPermission("market.skip.welcome")
+                        .run(welcome)
+                        .run(context -> getLogger().info(context.portal().id())))
+                .tickInterval(10)
+                .onTick("outline", group -> group.run("particle type:END_ROD count:36"))
+                .build();
+
+        // Register the portal on the main server thread
+        api.portals().register(this, portal);
+    }
+}
+```
+
+</details>
+
+## Instructions
+
+You can now use `greet` in a [preset](portals.md) or call it from your plugin.
+
+**YAML**
+
+`greet text:"Hello, %player_name%!"`
+
+**Java**
+
+`Instruction.builder(greet).argument(text, "Hello!").build()`
+
+| Method | Description |
+| --- | --- |
+| `run(...)` | Add an instruction string, a built instruction or a Java callback to a group |
+| `onEnter(context -> ...)`<br>`onTick(context -> ...)` | Create a group without an ID. For `onTick`, `context.getPlayer()` returns `null`. |
+| `get(...)`<br>`getOptional(...)` | Get the argument value after placeholder substitution |
+| `placeholders(false)` | Disable placeholders for an argument |
+| `context.resolvePlaceholders(...)` | Replace placeholders in text created in the handler |
+
+Fixed values are parsed once. [Placeholders](placeholders.md) are replaced when the instruction runs, including numeric arguments (for example, `.argument("x", "%player_x%")`).
+
+## Portal management · `api.portals()`
+
+| Method | Description |
+| --- | --- |
+| `getPortal("market")` | Portal snapshot or `null` |
+| `getPortals()` | All portals. Pass a `PortalType` to filter or a `Location` to find regions at a point. |
+| `setGroupEnabled(...)` | Enable or disable a group |
+| `toggleGroup(...)` | Toggle a group and return its new state |
+| `unregister(this, "market")` | Remove your portal |
+| `unregisterAll(this)` | Remove all portals registered by your plugin |
+
+**Disable the welcome group by ID**
+
+`api.portals().setGroupEnabled("market", PortalTrigger.ENTER, "welcome", false)`
+
+**Toggle the first entry group by number**
+
+`api.portals().toggleGroup("market", PortalTrigger.ENTER, "#1")`
+
+Portal IDs must be unique across presets and plugins. Call `getPortal` again after changing a group or reloading presets.
+
+Group changes are saved immediately in YAML. Portals registered through the API remain in memory after `/tportals reload`. Disabling the plugin that registered them removes its portals and timers.
+
+## Build and publish
+
+| Gradle command | Result |
+| --- | --- |
+| `./gradlew :api:javadoc` | [API](../api/src/main/java/me/truec0der/trueportals) Javadoc (`api/build/docs/javadoc/index.html`) |
+| `./gradlew :api:publish` | Publish the API to `build/maven/` by default |
+
+To publish to a remote repository, add the following settings to `~/.gradle/gradle.properties`.
+
+```properties
+truec0derMavenUrl=https://repo.example.com/releases/
+truec0derMavenUsername=your-username
+truec0derMavenPassword=your-token
+```
