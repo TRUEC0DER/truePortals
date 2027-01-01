@@ -6,6 +6,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.concurrent.CompletionStage;
+
 /** Portal and entity information for a single execution. */
 public interface InstructionContext {
     /** {@return the triggering entity, or null when no entity is involved} */
@@ -28,4 +30,26 @@ public interface InstructionContext {
      * @return text with available values substituted
      */
     String resolvePlaceholders(String text);
+
+    /**
+     * Pauses the remaining chain after this handler returns. Call only inside a handler.
+     * @param ticks non-negative server ticks, zero continues immediately
+     */
+    default void delay(int ticks) {
+        throw new IllegalStateException("No running instruction");
+    }
+
+    /**
+     * Resumes on the server thread after successful completion. Failure stops this chain.
+     * Call inside the handler, not from a completion callback. The caller owns the operation.
+     * @param stage asynchronous operation to wait for
+     */
+    default void await(CompletionStage<?> stage) {
+        throw new IllegalStateException("No running instruction");
+    }
+
+    /** Stops the current chain without changing event cancellation. Each tick group has its own chain. */
+    default void stop() {
+        throw new IllegalStateException("No running instruction");
+    }
 }

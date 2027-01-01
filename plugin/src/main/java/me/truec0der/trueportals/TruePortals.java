@@ -7,7 +7,7 @@ import me.truec0der.trueportals.instruction.DefaultInstructionRegistry;
 import me.truec0der.trueportals.instruction.InstructionParser;
 import me.truec0der.trueportals.instruction.action.SendServerAction;
 import me.truec0der.trueportals.portal.DefaultPortalRegistry;
-import me.truec0der.trueportals.portal.PortalTicker;
+import me.truec0der.trueportals.portal.PortalScheduler;
 import me.truec0der.trueportals.portal.PortalService;
 import me.truec0der.trueportals.portal.listener.PortalActivateListener;
 import me.truec0der.trueportals.portal.listener.PortalEnterListener;
@@ -25,8 +25,7 @@ public final class TruePortals extends JavaPlugin {
     @Override
     public void onLoad() {
         var instructions = new DefaultInstructionRegistry(this);
-        PortalTicker ticker = new PortalTicker(this);
-        settings = new ReloadService(this, new InstructionParser(instructions), ticker);
+        settings = new ReloadService(this, new InstructionParser(instructions), new PortalScheduler(this));
         registry = new DefaultPortalRegistry(this, settings);
         TruePortalsAPI.initialize(registry, instructions);
     }
@@ -49,6 +48,7 @@ public final class TruePortals extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (settings != null) settings.getScheduler().clear();
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, SendServerAction.CHANNEL);
         TruePortalsAPI.clear();
         HandlerList.unregisterAll(this);

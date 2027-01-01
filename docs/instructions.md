@@ -26,6 +26,21 @@ run:
 
 `line` — Command with or without `/`. Use `as:console` or `as:player` to specify who executes it. Use only trusted values in console commands.
 
+## Delay · `delay`
+
+```yaml
+run:
+  - 'message text:"<green>Teleporting in a second..."'
+  - 'delay ticks:20'
+  - 'destination world:hub x:12.5 y:72 z:-8.5'
+```
+
+`ticks` is a required non-negative integer. At 20 TPS, `20` ticks is one second. Use `0` to continue immediately.
+
+- In `on-enter` and `on-activate`, the following groups also wait. In [`on-tick`](regions.md), only the current group waits.
+- If `destination` or `send_server` follows a delay, the plugin cancels the original teleport immediately and starts the new transfer after the pause.
+- Pending actions are skipped if the player disconnects, the preset is removed or updated, or the plugin reloads its settings.
+
 ## Teleportation · `destination`
 
 ```yaml
@@ -97,4 +112,4 @@ run:
 | `stop-chain` | No change | **Yes** |
 | `cancel-and-stop` | **Yes** | **Yes** |
 
-Both `stop-chain` and `cancel-and-stop` skip the remaining groups of the same event. To display a title when entry is disabled, put `title` before `cancel-and-stop`.
+In `on-enter` and `on-activate`, both `stop-chain` and `cancel-and-stop` skip the remaining groups. In `on-tick`, they stop only the current group. To display a title when entry is disabled, put `title` before `cancel-and-stop`.

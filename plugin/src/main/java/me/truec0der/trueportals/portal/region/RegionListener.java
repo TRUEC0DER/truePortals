@@ -18,17 +18,13 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 @RequiredArgsConstructor
 public final class RegionListener implements Listener {
     private final Plugin plugin;
     private final ReloadService settings;
     private final PortalService portals;
-    private final Map<UUID, String> executing = new HashMap<>();
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
@@ -51,17 +47,16 @@ public final class RegionListener implements Listener {
         if (regions.isEmpty()) return;
 
         Player player = event.getPlayer();
-        UUID id = player.getUniqueId();
         List<Runnable> pending = new ArrayList<>();
         for (PortalPreset preset : regions) {
             PortalRegion region = preset.region();
             if (!region.contains(to) || region.contains(from)) continue;
-            if (preset.id().equals(executing.get(id))) continue;
+            if (settings.getScheduler().isExecuting(player, preset)) continue;
 
             var context = new PortalContext(player, preset, PortalTrigger.ENTER);
             InstructionChain chain = portals.prepare(context);
             if (chain.cancelEvent()) event.setCancelled(true);
-            if (!chain.instructions().isEmpty()) pending.add(() -> runActions(id, chain, context));
+            if (!chain.instructions().isEmpty()) pending.add(() -> runActions(chain, context));
         }
         if (pending.isEmpty()) return;
 
@@ -78,14 +73,9 @@ public final class RegionListener implements Listener {
                 && from.getBlockY() == to.getBlockY() && from.getBlockZ() == to.getBlockZ();
     }
 
-    private void runActions(UUID id, InstructionChain chain, PortalContext context) {
+    private void runActions(InstructionChain chain, PortalContext context) {
         PortalPreset preset = context.portal();
-        if (preset.owner() != null && settings.current().presets().find(preset.id()) != preset) return;
-        executing.put(id, preset.id());
-        try {
-            chain.execute(context);
-        } finally {
-            executing.remove(id);
-        }
+        if (settings.current().presets().find(preset.id()) != preset) return;
+        settings.getScheduler().execute(chain, context);
     }
 }

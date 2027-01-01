@@ -21,7 +21,7 @@ public final class PortalService {
         var context = new PortalContext(entity, preset, trigger);
         InstructionChain chain = prepare(context);
         if (chain.cancelEvent()) event.setCancelled(true);
-        chain.execute(context);
+        settings.getScheduler().execute(chain, context);
     }
 
     public InstructionChain prepare(PortalContext context) {

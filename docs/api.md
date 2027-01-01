@@ -125,6 +125,30 @@ You can now use `greet` in a [preset](portals.md) or call it from your plugin.
 
 Fixed values are parsed once. [Placeholders](placeholders.md) are replaced when the instruction runs, including numeric arguments (for example, `.argument("x", "%player_x%")`).
 
+## Controlling the instruction chain
+
+| Method | What happens after the handler returns |
+| --- | --- |
+| `context.delay(20)` | Wait 20 server ticks before running the next instruction |
+| `context.await(stage)` | Resume on the server thread when the `CompletionStage` succeeds. Failure or cancellation stops the chain. |
+| `context.stop()` | Stop the current chain. In `onTick`, each group has its own chain. |
+
+Call one of these methods inside the handler. They do not interrupt the handler itself or change the event cancellation decided before execution.
+
+```java
+api.instructions().register(InstructionAction.builder("wait_for_player")
+        .handler((instruction, context) -> {
+            if (context.getPlayer() == null) {
+                context.stop();
+                return;
+            }
+            context.delay(20);
+        })
+        .build());
+```
+
+For asynchronous work, pass the stage directly to `context.await(stage)`. Do not block the server thread with `join()` or `get()`. Your plugin owns the operation and its timeout. Reloading truePortals discards the continuation only.
+
 ## Portal management · `api.portals()`
 
 | Method | Description |

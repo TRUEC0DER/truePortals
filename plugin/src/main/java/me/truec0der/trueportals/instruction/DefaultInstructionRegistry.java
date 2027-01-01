@@ -3,6 +3,7 @@ package me.truec0der.trueportals.instruction;
 import me.truec0der.trueportals.api.instruction.InstructionAction;
 import me.truec0der.trueportals.api.instruction.InstructionRegistry;
 import me.truec0der.trueportals.instruction.action.CommandAction;
+import me.truec0der.trueportals.instruction.action.DelayAction;
 import me.truec0der.trueportals.instruction.action.DestinationAction;
 import me.truec0der.trueportals.instruction.action.MessageAction;
 import me.truec0der.trueportals.instruction.action.ParticleAction;
@@ -24,6 +25,7 @@ public final class DefaultInstructionRegistry implements InstructionRegistry {
         register(InstructionAction.builder("stop-chain").behaviours(STOP_CHAIN).build());
         register(InstructionAction.builder("cancel-event").behaviours(CANCEL_EVENT).build());
         register(new CommandAction());
+        register(new DelayAction());
         register(new DestinationAction());
         register(new MessageAction());
         register(new ParticleAction());

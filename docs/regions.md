@@ -45,6 +45,10 @@ To switch servers, replace `destination` with [`send_server server:lobby`](instr
 
 ## Timer · `on-tick`
 
+Each group runs independently. While a group waits, it skips timer ticks without queuing them. This also applies to a [delay](instructions.md) at the end of the group.
+
+With `tick-interval: 10` and `delay ticks:120`, a group that starts on tick 10 and finishes on tick 130 starts again on tick 140.
+
 | `tick-interval` | Frequency at 20 TPS |
 | --- | --- |
 | `20` (default) | Once per second |

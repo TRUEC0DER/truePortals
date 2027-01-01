@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import me.truec0der.trueportals.api.portal.PortalDefinition;
 import me.truec0der.trueportals.api.portal.PortalTrigger;
 import me.truec0der.trueportals.instruction.InstructionParser;
-import me.truec0der.trueportals.portal.PortalTicker;
+import me.truec0der.trueportals.portal.PortalScheduler;
 import me.truec0der.trueportals.portal.preset.PortalPresetRegistry;
 import org.bukkit.plugin.Plugin;
 
@@ -20,7 +20,8 @@ public final class ReloadService {
     @Getter
     private final Plugin plugin;
     private final InstructionParser parser;
-    private final PortalTicker ticker;
+    @Getter
+    private final PortalScheduler scheduler;
     private volatile State current;
 
     public State current() {
@@ -28,23 +29,23 @@ public final class ReloadService {
     }
 
     public void register(Plugin owner, PortalDefinition portal) {
-        ticker.update(current.presets().register(owner, portal));
+        scheduler.update(current.presets().register(owner, portal));
     }
 
     public boolean unregister(Plugin owner, String id) {
         if (!current.presets().unregister(owner, id)) return false;
-        ticker.remove(id);
+        scheduler.remove(id);
         return true;
     }
 
     public void unregisterAll(Plugin owner) {
-        current.presets().unregisterAll(owner).forEach(ticker::remove);
+        current.presets().unregisterAll(owner).forEach(scheduler::remove);
     }
 
     public boolean changeGroup(String id, PortalTrigger trigger, String group, String operation) {
         PortalPresetRegistry presets = current.presets();
         boolean enabled = presets.changeGroup(id, trigger, group, operation);
-        ticker.update(presets.find(id));
+        scheduler.update(presets.find(id));
         return enabled;
     }
 
@@ -64,6 +65,6 @@ public final class ReloadService {
         main.saveDefaults();
         lang.saveDefaults();
         current = new State(main, lang, presets);
-        ticker.reload(presets.getAll());
+        scheduler.reload(presets.getAll());
     }
 }
