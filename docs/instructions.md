@@ -45,15 +45,32 @@ run:
 
 ```yaml
 run:
-  - 'particle type:END_ROD count:36' # Region boundaries
-  - 'particle type:FLAME world:world x:11 y:67 z:10.5' # Specified coordinates
+  - 'particle type:END_ROD shape:outline count:36 inset:0.5'
+  - 'particle type:REDSTONE shape:fill count:16 inset:0.2 color:#A55AE3 size:1.2'
+  - 'particle type:DUST_COLOR_TRANSITION color:#A55AE3 to-color:#9BC8AD'
+  - 'particle type:FLAME shape:center count:8 offset-x:0.3 offset-y:0.6 speed:0.02'
 ```
 
 | Argument | Description | Default |
 | --- | --- | --- |
-| `type` | Particle type without additional data | **Required** |
-| `count` | Number of particles (1–256) | 24 along the edges, 1 at a point |
-| `world`, `x`, `y`, `z` | Fixed location. All four are required for Nether and End portals. | [Region boundaries](regions.md) |
+| `type` | Particles without extra data, `REDSTONE` or `DUST_COLOR_TRANSITION` | **Required** |
+| `shape` | `outline` along the edges, `fill` at random points inside, `center` at the center | `outline` |
+| `inset` | Distance in blocks from each face of the region (≥ 0). Only for `outline` and `fill`. | `0` |
+| `count` | Total particles per run (1–256) | 24 for a region, 1 at a point |
+| `offset-x`, `offset-y`, `offset-z` | Spread along each axis (≥ 0) | `0` |
+| `speed` | Speed (≥ 0). Effect depends on the particle type. | `0` |
+| `color` | Dust color (`#RRGGBB`) | `#FF0000` for `REDSTONE` |
+| `to-color` | Final color for `DUST_COLOR_TRANSITION`. Both colors are required. | — |
+| `size` | Dust size (0.01–4) | `1` |
+
+In a [region](regions.md) one block thick, `inset:0.5` places particles on the middle plane. The inset stops at the midpoint of each axis. It affects spawn positions only. Particle spread and movement can carry particles beyond the inset.
+
+Use `color` and `size` only with `REDSTONE` or `DUST_COLOR_TRANSITION`. For a fixed point, specify `world`, `x`, `y` and `z` together and omit `shape` and `inset`. Nether and End portals require a fixed point.
+
+```yaml
+run:
+  - 'particle type:FLAME world:world x:11 y:67 z:10.5'
+```
 
 ## Cancelling an event and stopping instructions
 

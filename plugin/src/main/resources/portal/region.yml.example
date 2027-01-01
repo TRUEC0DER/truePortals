@@ -13,7 +13,9 @@ actions:
     - id: outline
       enabled: true
       run:
-        - 'particle type:END_ROD count:36'
+        - 'particle type:END_ROD shape:outline count:36 inset:0.5' # Center the outline in a one-block-thick portal
+        # - 'particle type:REDSTONE shape:fill count:12 inset:0.2 color:#A55AE3 size:1.2'
+        # - 'particle type:FLAME shape:center offset-x:0.3 offset-y:0.6 speed:0.02'
         # For a fixed point on any portal type, specify all four arguments.
         # - 'particle type:FLAME world:world x:11 y:67 z:10.5'
 

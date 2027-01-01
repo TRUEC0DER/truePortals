@@ -45,15 +45,32 @@ run:
 
 ```yaml
 run:
-  - 'particle type:END_ROD count:36' # Границы региона
-  - 'particle type:FLAME world:world x:11 y:67 z:10.5' # Указанные координаты
+  - 'particle type:END_ROD shape:outline count:36 inset:0.5'
+  - 'particle type:REDSTONE shape:fill count:16 inset:0.2 color:#A55AE3 size:1.2'
+  - 'particle type:DUST_COLOR_TRANSITION color:#A55AE3 to-color:#9BC8AD'
+  - 'particle type:FLAME shape:center count:8 offset-x:0.3 offset-y:0.6 speed:0.02'
 ```
 
 | Аргумент | Описание | По умолчанию |
 | --- | --- | --- |
-| `type` | Тип частиц без дополнительных данных | **Обязателен** |
-| `count` | Количество частиц (1–256) | 24 по границам, 1 в точке |
-| `world`, `x`, `y`, `z` | Точка показа. Для Незера и Энда обязательны все четыре аргумента. | [Границы региона](regions.md) |
+| `type` | Частицы без дополнительных данных, `REDSTONE` или `DUST_COLOR_TRANSITION` | **Обязателен** |
+| `shape` | `outline` по границам, `fill` в случайных точках внутри, `center` в центре | `outline` |
+| `inset` | Отступ внутрь от каждой грани региона в блоках (≥ 0). Только для `outline` и `fill`. | `0` |
+| `count` | Количество частиц за одно выполнение (1–256) | 24 для региона, 1 в точке |
+| `offset-x`, `offset-y`, `offset-z` | Разброс по каждой оси (≥ 0) | `0` |
+| `speed` | Скорость (≥ 0). Эффект зависит от типа частиц. | `0` |
+| `color` | Цвет пыли (`#RRGGBB`) | `#FF0000` для `REDSTONE` |
+| `to-color` | Конечный цвет для `DUST_COLOR_TRANSITION`. Оба цвета обязательны. | — |
+| `size` | Размер пыли (0.01–4) | `1` |
+
+Если толщина [региона](regions.md) один блок, при `inset:0.5` частицы появятся в одной плоскости посередине блока. Отступ по каждой оси ограничен её серединой. Разброс и движение частиц могут вывести их за пределы отступа.
+
+Параметры `color` и `size` доступны для `REDSTONE` и `DUST_COLOR_TRANSITION`. Для фиксированной точки укажите `world`, `x`, `y` и `z` без `shape` и `inset`. Для порталов Незера и Энда точка обязательна.
+
+```yaml
+run:
+  - 'particle type:FLAME world:world x:11 y:67 z:10.5'
+```
 
 ## Отмена события и остановка инструкций
 

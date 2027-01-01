@@ -18,7 +18,7 @@ actions:
   on-tick: # Every 10 ticks
     - id: outline
       run:
-        - 'particle type:END_ROD count:36' # Display particles along the region edges
+        - 'particle type:END_ROD shape:outline count:36 inset:0.5' # Center the outline in the portal
   on-enter: # When a player enters the region
     - id: welcome
       run:
@@ -26,6 +26,8 @@ actions:
 ```
 
 Specify the block coordinates in either order and use `/tportals reload`. Both corners are included (2 × 3 × 1 blocks in this example).
+
+Here `inset:0.5` places the outline at Z = 10.5. Use `shape:fill` to fill the same rectangle. The entry region stays the same.
 
 When a player walks or teleports into the region, the message is sent once. To receive it again, the player has to leave and re-enter. Custom portals have no `on-activate` event.
 
