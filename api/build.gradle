@@ -1,33 +1,45 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
+    id 'com.vanniktech.maven.publish' version '0.35.0'
 }
 
+group = 'io.github.truec0der'
 String apiArtifactId = "${rootProject.pluginName.toLowerCase(Locale.ROOT)}-api"
 
 base {
     archivesName = apiArtifactId
 }
 
-java {
-    withSourcesJar()
-}
+mavenPublishing {
+    coordinates(group.toString(), apiArtifactId, version.toString())
+    publishToMavenCentral(false)
+    signAllPublications()
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-            artifactId = apiArtifactId
-        }
-    }
-
-    repositories {
-        maven {
-            name = 'truec0derMaven'
-            url = providers.gradleProperty('truec0derMavenUrl').orNull ?: rootProject.layout.buildDirectory.dir('maven')
-            if (url.scheme == 'https') {
-                credentials(PasswordCredentials)
+    pom {
+        name = 'truePortals API'
+        description = 'API for the truePortals Minecraft plugin'
+        url = 'https://github.com/TRUEC0DER/truePortals'
+        licenses {
+            license {
+                name = 'MIT License'
+                url = 'https://opensource.org/license/mit/'
             }
         }
+        developers {
+            developer {
+                id = 'truec0der'
+                name = 'TRUEC0DER'
+                url = 'https://github.com/TRUEC0DER'
+            }
+        }
+        scm {
+            connection = 'scm:git:https://github.com/TRUEC0DER/truePortals.git'
+            developerConnection = 'scm:git:ssh://git@github.com/TRUEC0DER/truePortals.git'
+            url = 'https://github.com/TRUEC0DER/truePortals'
+        }
     }
+}
+
+signing {
+    required { gradle.taskGraph.allTasks.any { it instanceof PublishToMavenRepository && it.project == project } }
 }

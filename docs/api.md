@@ -4,27 +4,23 @@
 
 ## Adding the API
 
-**1. Publish the API from the truePortals project root**
-
-```shell
-./gradlew :api:publishToMavenLocal
-```
-
-**2. `build.gradle.kts`**
+**1. `build.gradle.kts`**
 
 Add the dependency alongside Paper API. Match the API version to the plugin version.
 
 ```kotlin
 repositories {
-    mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
-    compileOnly("me.truec0der:trueportals-api:2.0.0")
+    compileOnly("io.github.truec0der:trueportals-api:2.0.0")
 }
 ```
 
-**3. `plugin.yml`**
+For an unreleased version, run `./gradlew :api:publishToMavenLocal` in the truePortals project root and add `mavenLocal()` to your plugin’s `repositories`.
+
+**2. `plugin.yml`**
 
 ```yaml
 name: ExamplePlugin
@@ -177,12 +173,5 @@ Group changes are saved immediately in YAML. Portals registered through the API 
 | Gradle command | Result |
 | --- | --- |
 | `./gradlew :api:javadoc` | [API](../api/src/main/java/me/truec0der/trueportals) Javadoc (`api/build/docs/javadoc/index.html`) |
-| `./gradlew :api:publish` | Publish the API to `build/maven/` by default |
-
-To publish to a remote repository, add the following settings to `~/.gradle/gradle.properties`.
-
-```properties
-truec0derMavenUrl=https://repo.example.com/releases/
-truec0derMavenUsername=your-username
-truec0derMavenPassword=your-token
-```
+| `./gradlew :api:publishToMavenLocal` | Install the API in your local Maven repository |
+| `./gradlew :api:publishToMavenCentral` | Upload the API for validation. Confirm publication in the [Central Portal](https://central.sonatype.com/publishing/deployments). |

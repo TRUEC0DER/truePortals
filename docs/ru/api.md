@@ -4,27 +4,23 @@
 
 ## Подключение API
 
-**1. Опубликуйте API из корня проекта truePortals или подключите из существующего репозитория**
-
-```shell
-./gradlew :api:publishToMavenLocal
-```
-
-**2. `build.gradle.kts`**
+**1. `build.gradle.kts`**
 
 Добавьте зависимость рядом с Paper API. Версия API соответствует версии плагина.
 
 ```kotlin
 repositories {
-    mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
-    compileOnly("me.truec0der:trueportals-api:2.0.0")
+    compileOnly("io.github.truec0der:trueportals-api:2.0.0")
 }
 ```
 
-Версия API соответствует версии плагина. В `plugin.yml` укажите зависимость от truePortals.
+Если версия ещё не опубликована, выполните `./gradlew :api:publishToMavenLocal` в корне truePortals и добавьте `mavenLocal()` в `repositories` своего плагина.
+
+**2. `plugin.yml`**
 
 ```yaml
 name: ExamplePlugin
@@ -177,12 +173,5 @@ ID портала должен быть уникальным среди прес
 | Команда Gradle | Результат |
 | --- | --- |
 | `./gradlew :api:javadoc` | Сборка Javadoc для [API](../../api/src/main/java/me/truec0der/trueportals) (`api/build/docs/javadoc/index.html`) |
-| `./gradlew :api:publish` | Публикация API в `build/maven/` по умолчанию |
-
-Для публикации в удалённый репозиторий укажите в `~/.gradle/gradle.properties` адрес и данные для авторизации.
-
-```properties
-truec0derMavenUrl=https://repo.example.com/releases/
-truec0derMavenUsername=your-username
-truec0derMavenPassword=your-token
-```
+| `./gradlew :api:publishToMavenLocal` | Установить API в локальный репозиторий Maven |
+| `./gradlew :api:publishToMavenCentral` | Загрузить API на проверку. Подтвердите публикацию в [Central Portal](https://central.sonatype.com/publishing/deployments). |
