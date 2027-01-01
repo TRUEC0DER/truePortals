@@ -12,7 +12,7 @@
 | **[Custom portals](regions.md)** | Region coordinates, particles and timers |
 | **[Instructions](instructions.md)** | Messages, titles, commands and teleportation |
 | **[Placeholders](placeholders.md)** | Player coordinates, portal ID and PlaceholderAPI |
-| **[Plugin messages](messages.md)** | Language and `/tportals info` output |
+| **[Plugin messages](messages.md)** | Language and output |
 | **[Java API](api.md)** | Custom instructions and portal registration |
 
 ---
