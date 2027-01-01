@@ -25,3 +25,4 @@ actions:
       # bypass-permission: trueportals.skip.welcome
       run:
         - 'message text:"<light_purple>Welcome to %portal_id%!"'
+        # - 'send_server server:lobby' # Server name configured on your proxy

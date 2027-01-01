@@ -117,6 +117,7 @@ You can now use `greet` in a [preset](portals.md) or call it from your plugin.
 | Method | Description |
 | --- | --- |
 | `run(...)` | Add an instruction string, a built instruction or a Java callback to a group |
+| `InstructionAction.appliesTo(context)` | Override to skip the action and its behaviours before the chain is prepared. Defaults to `true`. |
 | `onEnter(context -> ...)`<br>`onTick(context -> ...)` | Create a group without an ID. For `onTick`, `context.getPlayer()` returns `null`. |
 | `get(...)`<br>`getOptional(...)` | Get the argument value after placeholder substitution |
 | `placeholders(false)` | Disable placeholders for an argument |

@@ -104,6 +104,15 @@ public class InstructionAction {
         return behaviours;
     }
 
+    /**
+     * Checked before applying behaviours or resolving arguments.
+     * @param context portal event being processed
+     * @return whether to include this action in the instruction chain
+     */
+    public boolean appliesTo(InstructionContext context) {
+        return true;
+    }
+
     /** {@return the callback that resolves dynamic arguments and runs this action} */
     public BiConsumer<Instruction, InstructionContext> getHandler() {
         return handler;

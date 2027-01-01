@@ -117,6 +117,7 @@ public final class ExamplePlugin extends JavaPlugin {
 | Метод | Описание |
 | --- | --- |
 | `run(...)` | Добавить в группу строку, готовую инструкцию или Java-обработчик |
+| `InstructionAction.appliesTo(context)` | Верните `false`, чтобы исключить инструкцию и её эффекты до подготовки цепочки. По умолчанию `true`. |
 | `onEnter(context -> ...)`<br>`onTick(context -> ...)` | Создать группу без ID. В `onTick` метод `context.getPlayer()` возвращает `null`. |
 | `get(...)`<br>`getOptional(...)` | Получить значение аргумента после подстановки плейсхолдеров |
 | `placeholders(false)` | Отключить плейсхолдеры для аргумента |

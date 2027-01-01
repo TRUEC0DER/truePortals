@@ -6,7 +6,9 @@ import me.truec0der.trueportals.instruction.action.CommandAction;
 import me.truec0der.trueportals.instruction.action.DestinationAction;
 import me.truec0der.trueportals.instruction.action.MessageAction;
 import me.truec0der.trueportals.instruction.action.ParticleAction;
+import me.truec0der.trueportals.instruction.action.SendServerAction;
 import me.truec0der.trueportals.instruction.action.TitleAction;
+import org.bukkit.plugin.Plugin;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +19,7 @@ import static me.truec0der.trueportals.api.instruction.InstructionBehaviour.STOP
 public final class DefaultInstructionRegistry implements InstructionRegistry {
     private final Map<String, InstructionAction> actions = new HashMap<>();
 
-    public DefaultInstructionRegistry() {
+    public DefaultInstructionRegistry(Plugin plugin) {
         register(InstructionAction.builder("cancel-and-stop").behaviours(CANCEL_EVENT, STOP_CHAIN).build());
         register(InstructionAction.builder("stop-chain").behaviours(STOP_CHAIN).build());
         register(InstructionAction.builder("cancel-event").behaviours(CANCEL_EVENT).build());
@@ -25,6 +27,7 @@ public final class DefaultInstructionRegistry implements InstructionRegistry {
         register(new DestinationAction());
         register(new MessageAction());
         register(new ParticleAction());
+        register(new SendServerAction(plugin));
         register(new TitleAction());
     }
 

@@ -16,6 +16,7 @@ class PortalAccess {
                 .filter(group -> group.permission() == null || (player != null && player.hasPermission(group.permission())))
                 .filter(group -> group.bypassPermission() == null || player == null || !player.hasPermission(group.bypassPermission()))
                 .flatMap(group -> group.instructions().stream())
+                .filter(instruction -> instruction.getAction().appliesTo(context))
                 .toList();
     }
 }

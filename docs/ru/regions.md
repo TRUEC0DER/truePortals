@@ -41,6 +41,8 @@ run:
   - 'destination world:hub x:12.5 y:72 z:-8.5'
 ```
 
+Для перехода на другой сервер замените `destination` на [`send_server server:lobby`](instructions.md). Вместо `lobby` укажите имя сервера из настроек прокси.
+
 ## Таймер · `on-tick`
 
 | `tick-interval` | Частота при 20 TPS |

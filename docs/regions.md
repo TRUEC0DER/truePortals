@@ -41,6 +41,8 @@ run:
   - 'destination world:hub x:12.5 y:72 z:-8.5'
 ```
 
+To switch servers, replace `destination` with [`send_server server:lobby`](instructions.md). Use the server name from your proxy configuration.
+
 ## Timer · `on-tick`
 
 | `tick-interval` | Frequency at 20 TPS |

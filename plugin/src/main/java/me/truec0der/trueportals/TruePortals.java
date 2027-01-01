@@ -5,9 +5,10 @@ import me.truec0der.trueportals.config.MainConfig;
 import me.truec0der.trueportals.config.ReloadService;
 import me.truec0der.trueportals.instruction.DefaultInstructionRegistry;
 import me.truec0der.trueportals.instruction.InstructionParser;
+import me.truec0der.trueportals.instruction.action.SendServerAction;
 import me.truec0der.trueportals.portal.DefaultPortalRegistry;
-import me.truec0der.trueportals.portal.PortalService;
 import me.truec0der.trueportals.portal.PortalTicker;
+import me.truec0der.trueportals.portal.PortalService;
 import me.truec0der.trueportals.portal.listener.PortalActivateListener;
 import me.truec0der.trueportals.portal.listener.PortalEnterListener;
 import me.truec0der.trueportals.portal.region.RegionListener;
@@ -23,7 +24,7 @@ public final class TruePortals extends JavaPlugin {
 
     @Override
     public void onLoad() {
-        var instructions = new DefaultInstructionRegistry();
+        var instructions = new DefaultInstructionRegistry(this);
         PortalTicker ticker = new PortalTicker(this);
         settings = new ReloadService(this, new InstructionParser(instructions), ticker);
         registry = new DefaultPortalRegistry(this, settings);
@@ -33,6 +34,7 @@ public final class TruePortals extends JavaPlugin {
     @Override
     public void onEnable() {
         settings.reload();
+        getServer().getMessenger().registerOutgoingPluginChannel(this, SendServerAction.CHANNEL);
 
         initCommands();
         initListeners();
@@ -47,6 +49,7 @@ public final class TruePortals extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        getServer().getMessenger().unregisterOutgoingPluginChannel(this, SendServerAction.CHANNEL);
         TruePortalsAPI.clear();
         HandlerList.unregisterAll(this);
         getLogger().info("Plugin disabled!");

@@ -41,6 +41,23 @@ run:
 
 При наличии `destination` плагин сразу отменяет исходную телепортацию. Сама инструкция выполняется в порядке очереди. Если мир недоступен, игрок останется на месте, а следующие инструкции выполнятся.
 
+## Переход на другой сервер · `send_server`
+
+```yaml
+on-enter:
+  - id: lobby
+    run:
+      - 'message text:"<green>Подключаем к лобби..."'
+      - 'send_server server:lobby'
+```
+
+Добавьте группу в `actions.on-enter` ванильного или [своего портала](regions.md). В `server` укажите имя сервера из настроек прокси (1–255 символов). Для такого перехода замените `destination` на `send_server`.
+
+Нужен прокси с поддержкой [канала BungeeCord](https://docs.papermc.io/paper/dev/plugin-messaging/). Для [Velocity](https://docs.papermc.io/velocity/configuration/) укажите `bungee-plugin-message-channel = true` в разделе `[advanced]` файла `velocity.toml`.
+
+> [!NOTE]
+> Работает только для игроков при входе. Даже если подключение не удалось, исходная телепортация останется отменённой. Следующие инструкции выполняются на текущем сервере без ожидания ответа от прокси.
+
 ## Частицы · `particle`
 
 ```yaml

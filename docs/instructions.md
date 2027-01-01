@@ -41,6 +41,23 @@ run:
 
 `destination` cancels the original teleport before the instructions run. The player is teleported when the plugin reaches `destination`. If the world is unavailable, the original teleport stays cancelled and the next instructions still run.
 
+## Switching servers · `send_server`
+
+```yaml
+on-enter:
+  - id: lobby
+    run:
+      - 'message text:"<green>Connecting to the lobby..."'
+      - 'send_server server:lobby'
+```
+
+Add this group under `actions.on-enter` in a vanilla or [custom portal](regions.md). `server` is the server name in the proxy configuration (1–255 characters). Use it instead of `destination` for this route.
+
+Requires a [BungeeCord-compatible proxy](https://docs.papermc.io/paper/dev/plugin-messaging/). For [Velocity](https://docs.papermc.io/velocity/configuration/), enable `bungee-plugin-message-channel = true` in `velocity.toml` under `[advanced]`.
+
+> [!NOTE]
+> Only applies to players on entry. The original teleport stays cancelled even if the proxy cannot connect the player. The next instructions run on the current server without waiting for confirmation.
+
 ## Particles · `particle`
 
 ```yaml

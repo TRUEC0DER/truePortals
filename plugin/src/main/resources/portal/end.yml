@@ -24,4 +24,5 @@ actions:
       enabled: false
       bypass-permission: trueportals.except.destination
       run:
+        # To redirect players through a proxy, replace destination with 'send_server server:lobby'.
         - 'destination world:world_nether x:0 y:0 z:0 yaw:0 pitch:0'
